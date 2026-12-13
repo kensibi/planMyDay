@@ -9,11 +9,18 @@ export function Interests({values,change}:{values:string[];change:(v:string[])=>
  return <div className="row">{tags.map(tag=><button type="button" key={tag} aria-pressed={values.includes(tag)} onClick={()=>change(values.includes(tag)?values.filter(v=>v!==tag):[...values,tag])}>{tag}</button>)}</div>
 }
 
-export function Guide({trip,today,apply,forget,working,revise,socialOnly=false}:{working:(busy:boolean)=>void;revise:boolean;trip:Trip;today:string;apply:(patch:Partial<Trip>)=>void;forget:()=>void;socialOnly?:boolean}){
+export function Guide({trip,today,apply,forget,working,revise}:{working:(busy:boolean)=>void;revise:boolean;trip:Trip;today:string;apply:(patch:Partial<Trip>)=>void;forget:()=>void}){
+ const [history,append]=useState<{user:string;answer:string}[]>([])
+ const thread=useRef<HTMLDivElement>(null)
+ const composer=useRef<HTMLTextAreaElement>(null)
  const {home}=useHome()
  const [text,write]=useState('')
- const [reply,say]=useState('')
  const [busy,wait]=useState(false)
+ const [reply,say]=useState('')
+ useEffect(()=>{
+   if(thread.current)thread.current.scrollTop=thread.current.scrollHeight
+   if(history.length&&!busy)composer.current?.focus({preventScroll:true})
+ },[history,busy,reply])
  const [source,choose]=useState('')
  const [consent,allow]=useState(false)
  const [captions,paste]=useState('')
@@ -55,35 +62,37 @@ export function Guide({trip,today,apply,forget,working,revise,socialOnly=false}:
  }
  async function ask(message:string){
    if(!message.trim()||busy)return
-   wait(true);working(true)
+   say('');wait(true);working(true)
    const {city,date,days,group,interests,companions,budget,wish}=trip
    const rev=revision.current
    try{
      const r=await fetch('/api/brief',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({region:home.region,country:home.country,zone:trip.zone||home.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,message,current:{city,date,days,group,interests,companions,budget,wish}})})
+      body:JSON.stringify({region:home.region,country:home.country,zone:trip.zone||home.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,message,previousReply:history.at(-1)?.answer,current:{city,date,days,group,interests,companions,budget,wish}})})
      const d=await r.json()
-     if(!r.ok)return say(d.error||'Please try again.')
      if(rev!==revision.current)return
+     if(!r.ok)return say(d.error||'Please try again.')
      apply({city:d.city,date:d.date,days:d.days,group:d.group,interests:d.interests,budget:d.budget,wish:d.wish,companions:d.group==='Solo'?[]:d.companions})
-     say(d.reply);write('')
+     append(rows=>[...rows,{user:message.trim(),answer:d.reply}]);write('')
    }catch{say('I couldn’t update the brief. You can still use the controls below.')}
    finally{wait(false);working(false)}
  }
  return <div className="guide">
- {!socialOnly&&<>
- <label htmlFor="request"><Sparkles size={18}/> {revise?'What should I change?':'What are you in the mood for?'}</label>
- <div className="prompt"><textarea id="request" autoFocus={revise} disabled={busy} rows={2} value={text} maxLength={500} onChange={e=>write(e.target.value)} placeholder="Next public holiday with friends, lunch and a walk under 80 total"/>
- <button type="button" aria-label="Update my brief" disabled={busy||!text.trim()} onClick={()=>ask(text)}><Send size={19}/></button></div>
- <small>Include a date, group and budget, or I’ll suggest a weekend or nearby holiday. Keep private details out of your OpenAI request.</small>
- <details className="region"><summary>Holiday calendar · {[home.country,home.region].filter(Boolean).join(' / ')||'Set location'}</summary><LocationFields/></details>
- <div aria-live="polite">{busy?'Updating your suggestions…':reply}</div>
- {trip.wish&&<label>My brief<input maxLength={250} value={trip.wish} onChange={e=>apply({wish:e.target.value})}/></label>}
- {!!trip.interests.length&&<small>Your picks · {trip.interests.join(' · ')}</small>}
- </>}
+ <div ref={thread} className="thread" role="log" aria-label="Trip conversation" aria-live="polite">
+ <div className="bubble agent"><Sparkles size={18}/><span>{revise?'What should I change about this itinerary?':'Tell me what you’d love to do and who’s coming. I can suggest a weekend or public holiday if you don’t have a date yet.'}</span></div>
+ {history.map((turn,i)=><div key={i}><div className="bubble you">{turn.user}</div><div className="bubble agent"><Sparkles size={18}/><span>{turn.answer}</span></div></div>)}
+ {busy&&<div className="bubble agent">Thinking through your options…</div>}
+ {reply&&<div className="bubble agent">{reply}</div>}
+ </div>
+ <div className="prompt"><textarea ref={composer} aria-label="Message Plan My Day" id="request" autoFocus={revise} readOnly={busy} rows={1} value={text} maxLength={500} onChange={e=>write(e.target.value)}
+ onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void ask(text)}}}
+ placeholder={history.length?'Tell me what to change…':'A train trip with friends, under £80…'}/>
+ <button type="button" aria-label="Send message" disabled={busy||!text.trim()} onClick={()=>ask(text)}><Send size={19}/></button></div>
+ <small>Messages go to OpenAI. Leave out private details.</small>
+ <details className="region"><summary>Calendar · {[home.country,home.region].filter(Boolean).join(' / ')||'Set location'}</summary><LocationFields/></details>
  {trip.inspired?.length&&!connectMore?<div className="reflection">{acceptedSummary||`From the posts you shared, I think you enjoy ${trip.inspired.join(' and ').toLowerCase()}. I’ll highlight matching ideas on this device.`}
  <button type="button" className="plain" onClick={()=>setConnectMore(true)}>Connect another profile</button>
  <button type="button" className="plain" onClick={()=>{clear();setConnectMore(false);setAcceptedSummary('');say('');forget()}}>Withdraw permission and delete personalised guest trip</button></div>:null}
- {(!trip.inspired?.length||connectMore)&&<details open={socialOnly}><summary><ShieldCheck size={17}/>Connect social profiles</summary>
+ {(!trip.inspired?.length||connectMore)&&<details className="social-link"><summary><ShieldCheck size={17}/>Connect social profiles · Optional</summary>
  <small>Review up to 20 captions. Files stay on this device. For direct connections, Vercel processes captions once and discards them. No model training or sharing with AI or analytics services.</small>
  <div className="quick">{['Instagram','Facebook','X','Other profile export'].map(s=><button type="button" key={s} aria-pressed={source===(s==='Other profile export'?'Other':s)} onClick={()=>{clear();choose(s==='Other profile export'?'Other':s)}}>{s}</button>)}</div>
  {source&&<>

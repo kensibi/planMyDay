@@ -186,7 +186,7 @@ open. Local tests do not establish launch readiness.
 
 See [planner prompt](PLANNER.md). Signed-in users can explicitly save, load and delete defaults while editing a trip. The private user_preferences row is keyed by auth.uid(). The my_preferences RPC accepts only the caller's preferences. The optional home town, budget amount, group, chosen interests and travel overrides are separate from saved trips. Automatic travel suggestions are recalculated locally. No raw posts, tokens, age bands or social tags are stored in this row. A security-invoker view preserves the existing saved_trips API with owner RLS. Account deletion cascades to both tables.
 
-Weekly delivery is not scheduled. Holiday checks apply to requested dates only.
+Weekly reminders are optional. Holiday checks apply to requested dates only.
 
 
 ## Welcome email
@@ -197,4 +197,8 @@ New Supabase accounts enter planner_private.welcome_mail. After email confirmati
 
 The prompt uses the current date and upcoming weekends in the selected time zone, with GOV.UK for GB and Nager.Date for other supported countries. The network estimate comes from Vercel. Users can correct it and save a town, country, subdivision and time zone in planner_private.home_settings. No GPS coordinates are saved. The greeting uses up to two manually approved account interests.
 
-Holiday emails require a separate opt-in. Supabase Cron starts checking at 08:00 local time for holidays seven calendar days ahead. The worker requests up to two checks per minute. It uses a short-lived per-job ticket and requests live planning only on matching dates. Resend receives only the delivery address and completed message. Incomplete searches are retried up to three attempts. Delivery is limited to one submission per minute plus bounded retries. Stopping prevents future work, but cannot recall messages submitted to Resend. Calendar coverage varies by region. Weekly delivery is separate and not scheduled.
+Holiday emails require a separate opt-in. Supabase Cron starts checking at 08:00 local time for holidays seven calendar days ahead. The worker requests up to two checks per minute. It uses a short-lived per-job ticket and requests live planning only on matching dates. Resend receives only the delivery address and completed message. Incomplete searches are retried up to three attempts. Delivery is limited to one submission per minute plus bounded retries. Stopping prevents future work, but cannot recall messages submitted to Resend. Calendar coverage varies by region. Weekly reminders are a separate opt-in.
+
+## Weekly reminders and chat
+
+Email settings lets signed-in users enable or disable Thursday reminders. The scheduler runs from 09:00 in the browser time zone captured at opt-in. It uses the verified account address, Resend and a weekly idempotency key. Disabling removes the private subscription. Holiday emails are independent. The chat history lasts for the current editing session. Only the current brief, new message, calendar context and previous assistant response go to the brief endpoint.

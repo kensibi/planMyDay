@@ -44,7 +44,7 @@ export default function Account({plan,draft,apply}:{plan:Plan|null;draft?:Trip;a
    return ()=>data.subscription.unsubscribe()
  },[])
  if(!db)return url&&key?<div className="account providers">
-   <button disabled>Continue with Google</button><button disabled>Continue with Facebook</button>
+   <button disabled>Sign in</button>
  </div>:null
  return <div className="account">
  {failure&&<button className="plain" onClick={()=>setFailure('')}>{failure} Dismiss</button>}
@@ -58,9 +58,10 @@ export default function Account({plan,draft,apply}:{plan:Plan|null;draft?:Trip;a
  <label>New password<input required minLength={10} type="password" autoComplete="new-password" name="password"/></label>
  <button>Update password</button></form>}
  {user&&<Greeting key={"hello"+user.id} db={db} user={user}/>}
- {user&&<HolidaySettings key={"home"+user.id} db={db} draft={draft}/> }
- {user&&draft&&<Preferences key={user.id} db={db} draft={draft} apply={apply}/>}
- {user?<Library key={user.id} db={db} user={user} plan={plan}/>:<details className="signin"><summary>Sign in</summary><Login db={db}/></details>}
+ {user&&<EmailSettings key={"home"+user.id} db={db} draft={draft}/>}
+ {user?<details className="user-menu"><summary>My account</summary>
+ {draft&&<Preferences key={user.id} db={db} draft={draft} apply={apply}/>}
+ <Library key={user.id} db={db} user={user} plan={plan}/></details>:<details className="signin"><summary>Sign in</summary><small>Save trips and opt into weekly email reminders.</small><Login db={db}/></details>}
  </div>
 }
 
@@ -275,7 +276,7 @@ function HolidaySettings({db,draft}:{db:SupabaseClient;draft?:Trip}){
      if(subscribe)window.dispatchEvent(new Event('pmd-saved'))
      enable(!!data?.email_enabled);remember(!!data)
      if(!data)setHome(emptyHome)
-     note(action==='delete'?'Location deleted and emails stopped.':action==='stop'?'Holiday emails stopped.':subscribe?'Saved. I’ll plan a week ahead of public holidays.':'Location saved.')
+     note(action==='delete'?'Location deleted and holiday emails stopped.':action==='stop'?'Holiday emails stopped.':subscribe?'Saved. I’ll plan a week ahead of public holidays.':'Location saved.')
    }catch{note('Could not update your settings. Try again.')}
    finally{wait(false)}
  }
@@ -319,4 +320,39 @@ function Greeting({db,user}:{db:SupabaseClient;user:User}){
  const returning=Date.parse(user.last_sign_in_at||'')-Date.parse(user.created_at)>60000
  return <div className="greeting" aria-live="polite"><strong>{returning?'Welcome back':'Welcome'}{name}.</strong>{' '}
  {ideas.length?'How about '+ideas.join(' followed by ')+'?':'What would you love to do next?'}</div>
+}
+
+
+function EmailSettings({db,draft}:{db:SupabaseClient;draft?:Trip}){
+ const [zone,setZone]=useState<string|null>(null)
+ const [busy,wait]=useState(true)
+ const [message,note]=useState('')
+ const [ready,mark]=useState(false)
+ const [open,expand]=useState(false)
+ const local=Intl.DateTimeFormat().resolvedOptions().timeZone
+ async function update(action:'enable'|'disable'|'load'){
+   wait(true);note('')
+   try{
+     const {data}=await db.rpc('weekly_reminder',{action,tz:local}).throwOnError()
+     setZone(data);mark(true)
+     if(action!=='load')note(data?'Weekly reminders enabled.':'Weekly reminders stopped.')
+   }catch{note('Could not update reminder settings. Please try again.')}
+   finally{wait(false)}
+ }
+ useEffect(()=>{
+   const reveal=()=>{if(location.hash==='#email-settings')expand(true)}
+   reveal()
+   window.addEventListener('hashchange',reveal)
+   void update('load')
+   return ()=>window.removeEventListener('hashchange',reveal)
+ },[])
+ return <details className="email-menu" id="email-settings" open={open} onToggle={e=>expand(e.currentTarget.open)}>
+ <summary>Email settings</summary>
+ <label className="check"><input type="checkbox" checked={!!zone} disabled={!ready||busy}
+ onChange={e=>update(e.target.checked?'enable':'disable')}/>Weekly reminders</label>
+ <small>Each Thursday from 9 am ({zone||local}), I’ll email you a reminder to plan the weekend. Turn this off any time.</small>
+ <small aria-live="polite">{message}</small>
+ {!ready&&!busy&&<button onClick={()=>update('load')}>Retry</button>}
+ <HolidaySettings db={db} draft={draft}/>
+ </details>
 }

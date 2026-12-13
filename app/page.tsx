@@ -2,7 +2,6 @@
 import {LocationProvider} from './location'
 import Account from './account'
 import {Guide,Interests} from './guide'
-import {Onboarding} from './onboarding'
 import {pendingKey,research,subscribe,type Pending} from '../lib/client-research'
 import {useEffect,useState,useRef} from 'react'
 import {ArrowRight,ArrowLeft,MapPin,Compass,CalendarDays,SlidersHorizontal,RefreshCw,ExternalLink,LocateFixed,UserRound,Heart,UsersRound,Baby,Sun,ChevronDown,Pin,Bell,Map as RouteMap,Clock3,CheckCircle2} from 'lucide-react'
@@ -11,7 +10,6 @@ import {infer} from '../lib/interests'
 
 const groupIcons={Solo:UserRound,Couple:Heart,Friends:UsersRound,Family:Baby}
 const key='pmd.guest.v1'
-const onboardingKey='pmd.onboarding.v1'
 
 function toggle(items:string[],item:string){
  return items.includes(item)?items.filter(x=>x!==item):[...items,item]
@@ -38,7 +36,6 @@ function Loading({cancel,title,detail}:{cancel:()=>void;title:string;detail:stri
 export default function Page(){return <LocationProvider><Planner/></LocationProvider>}
 function Planner(){
  const [trip,set]=useState<Trip>(initial)
- const [onboardingDone,finishOnboarding]=useState(false)
  const [active,show]=useState<Plan|null>(null)
  const [editing,edit]=useState(false)
  const [approved,approve]=useState(false)
@@ -61,15 +58,7 @@ function Planner(){
  const [revise,refine]=useState(false)
  const [guideBusy,guideWait]=useState(false)
  const [chosen,pick]=useState('')
- const themes=['Local favourites','Secret gardens','Markets & street food','Art & architecture','Coastal escape','Historic towns']
- const focus=interests.find(i=>trip.companions?.some(c=>c.includes(i)))??interests[0]??trip.companions?.flat()[0]
- const selectedTheme=themes.find(t=>trip.wish===t||trip.wish?.startsWith(t+' · '))
- function chooseTheme(theme:string){
-   const original=selectedTheme?trip.wish?.slice(selectedTheme.length+3):trip.wish
-   const wish=[theme,original].filter(Boolean).join(' · ')
-   if(wish.length>250)return report('Shorten your brief to add a theme.')
-   update({wish})
- }
+ const [conversation,restart]=useState(0)
  const parties=[[...new Set([...interests,...trip.inspired??[]])],...trip.companions??[]]
  const shared=tags.filter(tag=>parties.filter(p=>p.includes(tag)).length>1)
  const selectedPins=active&&active.trip.city===city?(active.pins??[]).filter(i=>i<days*3):[]
@@ -185,7 +174,6 @@ function Planner(){
      }catch{clear()}
    }
    restore()
-   try{finishOnboarding(localStorage.getItem(onboardingKey)==='done'||!!localStorage.getItem(key))}catch{finishOnboarding(true)}
    try{
      const saved=localStorage.getItem(pendingKey)
      if(saved){
@@ -220,6 +208,7 @@ function Planner(){
    try{localStorage.setItem(key,JSON.stringify(plan));warn(false)}catch{warn(true)}
  }
  function reset(){
+   restart(n=>n+1)
    cancel();forgetArea()
    announce('');showVideo(undefined);play(false);refine(false);pick('');subscribeTo('');guideWait(false)
    set(initial);approve(false);show(null);edit(false);report('')
@@ -234,10 +223,9 @@ function Planner(){
  }
  return <>
  <header><button className="brand" onClick={startEditing}><Compass size={31}/>Plan My Day</button></header>
- {onboardingDone&&<Account draft={!queued&&(!active||editing)&&!busy&&!guideBusy?trip:undefined} apply={patch=>{forgetArea();update(patch)}} plan={editing||active?.partial?null:active}/>}
+ <Account draft={!queued&&(!active||editing)&&!busy&&!guideBusy?trip:undefined} apply={patch=>{forgetArea();update(patch)}} plan={editing||active?.partial?null:active}/>
  {progress&&<div className="progress" aria-live="polite"><CheckCircle2 size={18}/>{progress}<button className="plain" onClick={()=>announce('')}>Dismiss</button></div>}
- <main className={!onboardingDone?'welcome':queued?'waiting':active&&!editing?'itinerary':'studio'}>
- {!onboardingDone?<Onboarding trip={trip} today={today} update={update} forget={clear} working={guideWait} finish={()=>{try{localStorage.setItem(onboardingKey,'done')}catch{warn(true)}finishOnboarding(true)}}/>: <>
+ <main className={queued?'waiting':active&&!editing?'itinerary':'studio'}>
  {queued?<section className="research">
  <Journey title={'Planning for '+readable(queued.trip.date)} detail="I’m researching places, checking sources and looking for a local video guide."/>
  <small>{queued.push?'I’ll send a browser notification when your plan is ready.':'Your itinerary will appear here automatically.'}</small>
@@ -261,15 +249,8 @@ function Planner(){
     if(!area&&!validLocation(city.trim()))return report('Enter a town or neighbourhood.')
     search(proposed)
  }}>
- <div className="eyebrow"><Sun size={18}/>{advance?'Planning ahead':'Your day out'}</div>
- <h1>{advance?'A little ':'Let’s go '}<em>{advance?'escape.':'exploring.'}</em></h1>
- <Guide trip={trip} today={today} apply={update} forget={clear} working={guideWait} revise={revise}/>
- <div className="proposal" aria-live="polite">
- <strong>{trip.wish|| (focus?focus+' and a local lunch':group==='Family'?'A family adventure with easy breaks':'A local favourite and a hidden gem')}</strong>
- <p>I’ll compare {city?'places around '+city:'places near you'} with destinations further afield{travel.length?' ('+travel.join(', ').toLowerCase()+')':''}, then put together {days===2?'two days of stops':'three stops'} with a meal{trip.budget?' within your target of '+trip.budget:''}.</p>
- {trip.inspired?.length?<small>I’ll flag matches for {trip.inspired.join(', ').toLowerCase()} on this device.</small>:null}
- <div className="quick"> <button type="button" onClick={()=>{const options=themes.filter(t=>t!==selectedTheme);chooseTheme(options[Math.floor(Math.random()*options.length)])}}><RefreshCw size={13}/>Surprise me</button></div>
- </div>
+ <h1>{revise?'Let’s refine ':'Where to '}<em>{revise?'your trip.':'next?'}</em></h1>
+ <Guide key={conversation} trip={trip} today={today} apply={update} forget={clear} working={guideWait} revise={revise}/>
  {locked.length>0&&<div className="mode">I’ll keep {locked.map(p=>p.name).join(', ')} in this area. Unpin a stop on the itinerary to change it.</div>}
 
  <details className="edit-trip" open={group==="Family"&&(!approved||!ages.length)}>
@@ -324,11 +305,11 @@ function Planner(){
  {shared.length>0&&<strong>Shared interests · {shared.join(', ')}</strong>}
  </div>}
  </details>
- </details>
  {advance&&<div className="alert-opt">
  <button type="button" onClick={async()=>{if(endpoint){subscribeTo('');return}
  try{const url=await subscribe();if(url){subscribeTo(url);return}}catch{}
  report('Push is unavailable. You’ll still receive an in-app update.')}}><Bell size={16}/>{endpoint?'Disable alert for this trip':'Notify me on this device'}</button></div>}
+ </details>
  <button className="primary" disabled={busy||locating||guideBusy}>{advance?'Start research':'Plan my day'} <ArrowRight/></button>
  <small>OpenAI searches using your area and trip preferences. Age bands stay on this device.</small>
  {active&&<div className="row actions">
@@ -383,7 +364,6 @@ function Planner(){
  <small>Expires 24 hours after the last planned day ends locally.</small>
  <button className="plain" onClick={clear}>Delete guest trip</button>
  </section>}
- </>}
  <aside aria-hidden="true"/>
  {(busy||locating)&&<Loading cancel={locating?forgetArea:cancel} title={locating?'Finding your starting point':active&&!editing?'Updating your itinerary':'Putting your day together'} detail={locating?'Allow location access or cancel to enter a town.':advance?'Preparing your background research.':'I’m checking places and sources for your trip.'}/>}
  {error&&<div role="alert">{error} <button type="button" onClick={()=>report('')}>Dismiss</button></div>}
@@ -392,7 +372,7 @@ function Planner(){
  <footer><details><summary>Privacy &amp; storage</summary>
  <p>For adult planners. This browser keeps one guest trip, including any age bands you choose. Use Delete guest trip to remove it. A closed browser checks expiry when you return.</p>
  <p>Advance research uses a random browser ticket to retrieve an encrypted result until retrieval, cancellation or expiry. Optional push alerts carry no trip details. Changing trips or cancelling stops result delivery. External searches already sent cannot be recalled.</p>
- <p>Social imports are optional and are offered first during onboarding. Direct connections read up to 20 of your own recent post captions for a one-time interest check. The chosen platform supplies the captions and Vercel hosts the request; Plan My Day discards the captions after checking them. Captions and profile-derived interests are never sent to OpenAI or analytics and are not used to train models. Only the interests you approve stay in this browser and highlight matching recommendations locally. Trip details and preferences you enter directly are sent to OpenAI for plan generation. Withdraw permission and delete the guest trip to clear approved interests. Manage platform access in the provider's connected-app settings.</p>
+ <p>Social imports are optional. Weekly email reminders are separate from holiday emails. Manage them under Email settings. Direct connections read up to 20 of your own recent post captions for a one-time interest check. The chosen platform supplies the captions and Vercel hosts the request; Plan My Day discards the captions after checking them. Captions and profile-derived interests are never sent to OpenAI or analytics and are not used to train models. Only the interests you approve stay in this browser and highlight matching recommendations locally. Trip details and preferences you enter directly are sent to OpenAI for plan generation. Withdraw permission and delete the guest trip to clear approved interests. Manage platform access in the provider's connected-app settings.</p>
  <p>Network location estimates your town, country, region and time zone. Save it to your account to reuse it. Optional holiday emails use saved preferences for research and Resend for delivery. New accounts receive a welcome message via Resend after email confirmation when delivery is enabled. Signing in uses Supabase and stores a session on this device. Google or Facebook will receive your sign-in request if you choose them. Sign out on shared devices. Save defaults stores your chosen preferences and optional town separately in Supabase until you delete them. Saving a trip copy sends the city, dates and stops to the account library. Delete each copy from Saved trips.</p>
  <p>Directions open Google Maps with the venue and city. Check travel times, prices, accessibility and opening hours before visiting. OpenAI processes search requests. Results can contain errors.</p>
  </details></footer></>
