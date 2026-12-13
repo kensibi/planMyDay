@@ -56,7 +56,7 @@ export default function Account({plan,draft,apply}:{plan:Plan|null;draft?:Trip;a
  <label>New password<input required minLength={10} type="password" autoComplete="new-password" name="password"/></label>
  <button>Update password</button></form>}
  {user&&draft&&<Preferences key={user.id} db={db} draft={draft} apply={apply}/>}
- {user?<Library key={user.id} db={db} user={user} plan={plan}/>:<Login db={db}/>}
+ {user?<Library key={user.id} db={db} user={user} plan={plan}/>:<details className="signin"><summary>Sign in</summary><Login db={db}/></details>}
  </div>
 }
 

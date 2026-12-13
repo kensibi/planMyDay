@@ -187,3 +187,8 @@ open. Local tests do not establish launch readiness.
 See [planner prompt](PLANNER.md). Signed-in users can explicitly save, load and delete defaults while editing a trip. The private user_preferences row is keyed by auth.uid(). The my_preferences RPC accepts only the caller's preferences. The optional home town, budget amount, group, chosen interests and travel overrides are separate from saved trips. Automatic travel suggestions are recalculated locally. No raw posts, tokens, age bands or social tags are stored in this row. A security-invoker view preserves the existing saved_trips API with owner RLS. Account deletion cascades to both tables.
 
 Weekly delivery is not scheduled. Holiday checks apply to requested dates only.
+
+
+## Welcome email
+
+New Supabase accounts enter planner_private.welcome_mail. After email confirmation the planner-welcome cron job submits one message per minute at most via pg_net to Resend. Verify tryplanmyday.com in Resend and put a sending-only key in Supabase Vault under RESEND_API_KEY. No email credentials belong in the browser. The worker uses a per-account idempotency key and up to five attempts within seven days of registration. accepted_at indicates provider acceptance, not inbox delivery. Deleting the account removes its queue row.

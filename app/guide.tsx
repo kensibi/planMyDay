@@ -69,12 +69,11 @@ export function Guide({trip,today,apply,forget,working,revise,socialOnly=false}:
  }
  return <div className="guide">
  {!socialOnly&&<>
- <label htmlFor="request"><Sparkles size={18}/> {revise?'What should I change?':'Give me a steer'}</label>
- <div className="prompt"><textarea id="request" autoFocus={revise} disabled={busy} rows={2} value={text} maxLength={500} onChange={e=>write(e.target.value)} placeholder="I love hiking, my partner likes cafés. A relaxed Saturday under £60?"/>
+ <label htmlFor="request"><Sparkles size={18}/> {revise?'What should I change?':'What would you change?'}</label>
+ <div className="prompt"><textarea id="request" autoFocus={revise} disabled={busy} rows={1} value={text} maxLength={500} onChange={e=>write(e.target.value)} placeholder="Add a wish, like “A walk and lunch under £40”"/>
  <button type="button" aria-label="Update my brief" disabled={busy||!text.trim()} onClick={()=>ask(text)}><Send size={19}/></button></div>
- <small>Send a request to OpenAI to update your brief. Leave out names and private details.</small>
- <div className="quick">{(revise?['Less walking','Lower the cost','More variety']:['Less walking','Something free','Rainy day']).map(s=><button key={s} disabled={busy} type="button" onClick={()=>ask(s)}>{s}</button>)}</div>
- <div aria-live="polite">{busy?'Thinking about your group…':reply}</div>
+ <small>OpenAI updates your brief. Leave out private details.</small>
+ <div aria-live="polite">{busy?'Updating your suggestions…':reply}</div>
  {trip.wish&&<label>My brief<input maxLength={250} value={trip.wish} onChange={e=>apply({wish:e.target.value})}/></label>}
  {!!trip.interests.length&&<small>Your picks · {trip.interests.join(' · ')}</small>}
  </>}

@@ -229,3 +229,80 @@ h1 em:after{display:none}
  .onboarding .company .row{grid-template-columns:repeat(2,1fr)}
  .proposal{padding:16px}
 }
+
+/* Warm paper, indigo ink and a golden accent. */
+:root{--ink:#1d2046;--blue:#5040c9;--soft:#edeaff;--line:#e1dfeb;--muted:#60617b;--coral:#5743cf}
+body{max-width:1510px;padding-inline:clamp(16px,5vw,86px);background:#faf9f6}
+header{min-height:84px}
+.brand svg,.primary,.prompt button,.onboarding .social-choice{background:var(--blue)}
+.primary:hover,.prompt button:hover,.onboarding .social-choice:hover{background:#392e9e}
+.account{margin-top:-72px;min-height:54px}
+.account .signin summary{margin-left:auto;width:max-content;background:white;border:1px solid var(--line);text-decoration:none}
+.account .signin[open]{padding:12px;background:white;border-radius:20px}
+main{grid-template-columns:62% 38%;border-radius:28px;box-shadow:0 18px 58px #2723570c,0 0 0 1px #2523440c}
+main.welcome{grid-template-columns:56% 44%}
+main>form,main>section.onboarding,main>section{padding:clamp(28px,4.5vw,76px);width:100%;max-width:none}
+main.studio>form,main.welcome>section{align-self:center}
+main>aside{min-height:0;height:auto;align-self:stretch;position:static;background-position:52% 55%}
+main.welcome,main.studio{min-height:clamp(540px,73svh,800px)}
+main.itinerary,main.waiting{display:block}
+.itinerary aside,.waiting aside{display:none}
+.itinerary section{max-width:1100px;margin:auto}
+.itinerary .stop{gap:20px}
+.itinerary .stop>div:first-child{flex:1}
+.itinerary .tools{flex-direction:row}
+h1{font-size:clamp(42px,5vw,80px);line-height:1.04;font-weight:700;letter-spacing:-.065em}
+.welcome h1 em{display:block}
+.eyebrow{font-size:11px;letter-spacing:.16em}
+.onboarding>p{max-width:42ch;font-size:17px;line-height:1.6}
+.onboarding .social-choice{max-width:410px;padding:16px 20px}
+.onboarding .manual-choice{width:auto;border:none;background:transparent;padding:8px 0;color:var(--blue);gap:8px}
+.onboarding .manual-choice strong{font-size:14px}
+.manual-choice svg{width:16px}
+.privacy-note{max-width:50ch;margin-top:28px}
+.onboarding details label>input:not([type=checkbox]){width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
+.onboarding details summary{padding-block:12px}
+.proposal{background:none;padding:0}
+.proposal strong{font-size:clamp(19px,1.7vw,26px);font-weight:650}
+.proposal p{max-width:56ch;line-height:1.6}
+.proposal .quick{margin:8px 0}
+.proposal .quick button,.alert-opt button{border:none;padding:4px 0;color:var(--blue);font-size:14px}
+.studio .guide{margin:16px 0 0}
+.studio .guide>label:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.guide .prompt textarea{min-height:60px;padding:18px 60px 14px 16px;line-height:1.5;background:#f8f7fd;border-color:#e8e5f7;border-radius:18px;font-size:16px}
+.guide .prompt button{top:8px;right:8px;border-radius:14px}
+.guide .prompt button:disabled{opacity:.5;cursor:default}
+main form .guide details,main form .edit-trip{border:0}
+.studio .guide summary{font-size:13px;color:var(--blue);padding-bottom:10px}
+.edit-trip>summary{gap:10px;padding-block:12px;overflow-wrap:anywhere}
+.edit-trip>summary span:last-child{margin-left:auto;color:var(--blue)}
+.studio .primary{margin-top:10px}
+.mode,.progress{background:var(--soft);color:var(--ink)}
+dialog,.waiting .research{color:var(--ink);text-align:center;border:0;background:#fff}
+dialog{border-radius:28px;padding:44px 30px;width:min(440px,92vw);box-shadow:0 28px 90px #13143733}
+dialog::backdrop{background:#18193766;backdrop-filter:blur(7px)}
+body:has(dialog[open]){overflow:hidden}
+.waiting .research{display:grid;justify-items:center;align-content:center;min-height:64svh}
+.journey{max-width:420px;margin:auto}
+.journey p{font-size:15px;margin:10px auto 24px;max-width:36ch}
+.dial{margin:auto;display:grid;place-items:center;position:relative;width:92px;height:92px;border-radius:50%;background:#f3f1ff;color:var(--blue)}
+.dial:after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#ffae33;border-right-color:var(--blue);animation:orbit 1.8s linear infinite}
+.track{height:4px;width:160px;background:#eae8fa;border-radius:8px;overflow:hidden;margin:0 auto 20px}
+.track:after{content:'';display:block;height:100%;width:45%;background:var(--blue);border-radius:8px;animation:travel 1.5s ease-in-out infinite alternate}
+dialog .plain,.research button{margin:18px auto 0;color:var(--blue);border:none;font-weight:600;font-size:14px}
+@keyframes orbit{to{transform:rotate(1turn)}}
+@keyframes travel{to{transform:translateX(123%)}}
+@media(prefers-reduced-motion:reduce){.dial:after,.track:after{animation:none}.track{display:none}}
+@media(max-width:850px){
+ header{min-height:70px;justify-content:flex-start}
+ .account{margin:-60px 0 10px auto;min-height:50px;width:fit-content;max-width:100%}
+ .account:has(.library),.account:has(.providers:not(.signin .providers)),.account:has(.signin[open]){margin:0 0 14px;width:100%}
+ main.welcome,main.studio{min-height:0}
+ main>aside{height:clamp(126px,30vw,210px);align-self:stretch;background-position:50% 60%}
+ main.studio>aside{display:none}
+ main>form,main>section.onboarding,main>section{padding:26px 20px}
+ h1{font-size:clamp(36px,9vw,56px)}
+ .itinerary .tools{flex-direction:column}
+ .itinerary .stop{gap:8px}
+ .guide .prompt textarea{min-height:74px}
+}
