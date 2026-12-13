@@ -1,0 +1,149 @@
+%PDF-1.4
+1 0 obj
+<</Type/Catalog /Pages 2 0 R>>
+endobj
+2 0 obj
+<</Type/Pages /Count 1 /Kids[3 0 R]>>
+endobj
+3 0 obj
+<</Type/Page /Parent 2 0 R /MediaBox[0 0 1191 842] /Resources<</Font<</F0 4 0 R /F1 5 0 R>>>> /Contents 6 0 R>>
+endobj
+4 0 obj
+<</Type/Font /Subtype/Type1 /BaseFont/Helvetica /Encoding/WinAnsiEncoding>>
+endobj
+5 0 obj
+<</Type/Font /Subtype/Type1 /BaseFont/Helvetica-Bold /Encoding/WinAnsiEncoding>>
+endobj
+6 0 obj
+<</Length 11429>>
+stream
+0.707 0 0 0.707 0 0 cm
+1.0 1.0 1.0 rg 0 0 1684 1191 re f
+0.063 0.18 0.255 rg 0 1091 1684 100 re f
+1.0 1.0 1.0 rg BT /F1 34 Tf 38 1144 Td (Plan My Day   /   Beta requirements and acceptance criteria) Tj ET
+0.643 0.91 0.839 rg BT /F0 20 Tf 40 1111 Td (Proposed targets for adult planners   •   Release tests run before launch. Product outcomes are measured after launch.) Tj ET
+0.882 0.949 0.929 rg 35 1024 521 45 re f
+0.063 0.18 0.255 rg BT /F1 23 Tf 48 1039 Td (01   Functional requirements) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 40 994 Td (Guest planning) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 968 Td (No sign-up or questionnaire. Choose a town or GPS,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 947 Td (group, start date and one or two days. Default to today.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 926 Td (Guests can reopen an unexpired trip on this browser,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 905 Td (swap stops and open directions. Under Options, select) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 884 Td (interest tags and an optional group budget.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 40 853 Td (Group budget) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 827 Td (Include food, travel and admission in local currency.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 806 Td (No cap if skipped. Flag unknown prices. Never claim a) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 785 Td (budget fits with missing costs. If nothing fits, explain why) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 764 Td (and offer to change a constraint.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 40 733 Td (Family priorities) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 707 Td (Prioritise children’s activities on family trips. Filter age) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 686 Td (restrictions, flag height limits and check lesson rules.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 665 Td (Rank by journey time and weather. Include restaurants,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 644 Td (theme parks, play areas and surfing where suitable.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 623 Td (Recheck hours, routes and costs after each swap.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 40 592 Td (Saved data) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 566 Td (Sign in only for a saved library, groups or preferences.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 545 Td (Allow edits and deletion. Learn from saves and skips only) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 524 Td (with opt-in. Keep guest trips separate from the library.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 40 493 Td (Two distinct video sources) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 467 Td (Embed local YouTube results only. Never download or) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 446 Td (analyse them. GPT-6.3 Astra receives separate files only.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 425 Td (Before analysis the content lead records a signed licence) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 404 Td (from the rights holder for AI use, provider transfer and display,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 383 Td (plus asset ID, territory and expiry. Block invalid use.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 362 Td (Timestamp observations, verify details with venues and) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 40 341 Td (offer venue links when no video is available.) Tj ET
+0.882 0.949 0.929 rg 579 1024 521 45 re f
+0.063 0.18 0.255 rg BT /F1 23 Tf 592 1039 Td (02   Privacy and service quality) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 584 994 Td (Consent and deletion) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 968 Td (Explain each use. Separate revocable opt-ins for GPS,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 947 Td (learning and analytics. For children, store only age bands.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 926 Td (Require the adult to tick a box confirming they) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 905 Td (are a guardian or have each guardian’s permission.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 884 Td (On withdrawal stop use immediately. Erase affected data) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 863 Td (and requested deletions within 24 h. Block cross-account reads.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 584 832 Td (Retention and swaps) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 806 Td (Never log GPS. Drop precise coordinates after routing.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 785 Td (Keep a rough origin for session swaps. Ask again later.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 764 Td (Delete guest trips 24 h after the last planned day ends) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 743 Td (in local time. Delete opt-in browser ID and events at 60) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 722 Td (days from enrolment. Purge accounts after 12 inactive) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 701 Td (months. Expire backups in 30 days. Check provider limits.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 680 Td (Delete YouTube search metadata at session end or within) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 659 Td (30 calendar days, whichever comes first.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 584 628 Td (Market approval before release) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 602 Td (Privacy lead signs off separately for guests and accounts,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 581 Td (including child data, notices, processors and transfers.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 560 Td (UK and EU GDPR: document a basis for each purpose.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 539 Td (Use contract only if valid and necessary. Never assume) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 518 Td (guest acceptance. Japan APPI: specify purposes and get) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 497 Td (transfer consent where required. Singapore PDPA: notice) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 476 Td (and consent. Australia APPs: necessity and notice. US:) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 455 Td (state notice, consent and opt-outs plus federal COPPA.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 434 Td (Hold any market lacking approval.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 584 403 Td (Resilience and accessibility) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 377 Td (Pass every test. When video fails, retain the plan. Flag) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 356 Td (missing hours. When routes fail, show an unscheduled) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 335 Td (list and retry option. Test planning, swapping and saving) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 314 Td (with keyboard and screen reader. At 320 px width, require) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 584 293 Td (no horizontal page scrolling.) Tj ET
+0.882 0.949 0.929 rg 1123 1024 521 45 re f
+0.063 0.18 0.255 rg BT /F1 23 Tf 1136 1039 Td (03   Pre-launch benchmarks) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 1128 994 Td (Load test on the release build) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 968 Td (Use production-sized staging, live provider APIs and a) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 947 Td (cold app cache. Run 500 valid requests, 25 concurrent,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 926 Td (250 per duration. Use 84 each in London and New York,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 905 Td (83 each in Paris, Sydney, Tokyo and Singapore. Time from) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 884 Td (Plan tap to display. Errors and timeouts fail.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 1128 853 Td (Two independent timing thresholds) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 827 Td (Within 8 s, at least 475 of 500 show the first stop with) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 806 Td (name, location and start time. Within 20 s, at least 495) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 785 Td (show all days on a map and timeline, with stop times,) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 764 Td (travel legs, costs and links. A fallback list fails both tests.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 1128 733 Td (Independent itinerary tests) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 707 Td (QA writes the case pool and locks a seeded draw.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 686 Td (Per city, draw five cases for each combination of family or) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 665 Td (adult-only and one or two days. Cap three family one-day) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 644 Td (and three adult two-day cases, two in each other group.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 623 Td (Vary dates and neighbourhoods. QA verifies a reference) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 602 Td (route for each against dated venue and transport data.) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 581 Td (Keep all 120 cases, including failures, through retesting.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 1128 550 Td (Minimum quality per city) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 524 Td (At least 19 of 20 must be complete, fit opening hours and) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 503 Td (allow travel time. All capped cases must have a verified) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 482 Td (estimate within the cap. No known age conflicts across) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 461 Td (all 120. Audit every asset for rights. Separately, QA must) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 440 Td (confirm venue and timestamp for at least 48 of 50 claims) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 419 Td (sampled at random from licensed footage.) Tj ET
+0.0 0.435 0.396 rg BT /F1 20 Tf 1128 388 Td (Release decision) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 362 Td (Any failed requirement or benchmark blocks release in) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 341 Td (the affected scope. Fix and rerun the failed suite before) Tj ET
+0.212 0.325 0.396 rg BT /F0 18 Tf 1128 320 Td (approval. Shared failures block all markets.) Tj ET
+0.063 0.18 0.255 rg 0 0 1684 245 re f
+1.0 1.0 1.0 rg BT /F1 23 Tf 40 211 Td (04   After launch   /   First 200 opted-in browser IDs, guests included. Opt-in bias may inflate results.) Tj ET
+0.725 0.894 0.875 rg BT /F0 18 Tf 40 178 Td (Issue a random first-party ID only on opt-in. Match returns on this browser. Time from Start planning before location. Include dropouts. Score after all reach day 28.) Tj ET
+0.643 0.91 0.839 rg BT /F1 22 Tf 40 135 Td (80%   /   First plan) Tj ET
+1.0 1.0 1.0 rg BT /F0 19 Tf 40 106 Td (160 see a complete plan within 60 seconds.) Tj ET
+0.643 0.91 0.839 rg BT /F1 22 Tf 584 135 Td (40%   /   First action) Tj ET
+1.0 1.0 1.0 rg BT /F0 19 Tf 584 106 Td (80 save or open directions within 24 hours.) Tj ET
+0.643 0.91 0.839 rg BT /F1 22 Tf 1128 135 Td (25%   /   Return) Tj ET
+1.0 1.0 1.0 rg BT /F0 19 Tf 1128 106 Td (50 complete another plan from hour 24 to day 28.) Tj ET
+1.0 1.0 1.0 rg BT /F0 20 Tf 40 65 Td (If any cohort target fails, pause expansion, fix the failing step and retest with the next 200 opted-in browser IDs before expanding.) Tj ET
+0.725 0.894 0.875 rg BT /F0 18 Tf 40 35 Td (Each city must pass 99.5% of monthly probes \(complete plan in 20 s, every 5 minutes\). Below target, investigate and freeze feature releases) Tj ET
+0.725 0.894 0.875 rg BT /F0 18 Tf 40 13 Td (until the trailing 30 days pass. Allow fixes during the freeze.) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000055 00000 n 
+0000000108 00000 n 
+0000000235 00000 n 
+0000000326 00000 n 
+0000000422 00000 n 
+trailer
+<</Root 1 0 R /Size 7>>
+startxref
+11901
+%%EOF

@@ -1,0 +1,234 @@
+'use client'
+import {useEffect,useState} from 'react'
+import {createClient,type SupabaseClient,type User} from '@supabase/supabase-js'
+import {validTrip,initial,type Trip,dayAfter,expires,type Plan} from '../lib/planner'
+
+const url=process.env.NEXT_PUBLIC_SUPABASE_URL
+const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+type Saved={id:string;city:string;starts_on:string;days:number;stop_ids:string[]}
+const fields='id,city,starts_on,days,stop_ids'
+let client:SupabaseClient|undefined
+let callback:Promise<boolean>|undefined
+
+function connect(){
+ if(!url||!key)return
+ client??=createClient(url,key,{auth:{flowType:'pkce',detectSessionInUrl:false}})
+ const auth=client.auth
+ const params=new URLSearchParams(location.search)
+ const code=params.get('code')
+ if(!callback&&(code||params.has('error')||location.hash.startsWith('#error='))){
+   history.replaceState(null,'','/')
+   callback=code?auth.exchangeCodeForSession(code).then(r=>!r.error,()=>false):Promise.resolve(false)
+ }
+ return client
+}
+
+export default function Account({plan,draft,apply}:{plan:Plan|null;draft?:Trip;apply:(patch:Partial<Trip>)=>void}){
+ const [db,setDb]=useState<SupabaseClient>()
+ const [user,setUser]=useState<User|null>(null)
+ const [recovery,recover]=useState(false)
+ const [failure,setFailure]=useState('')
+ useEffect(()=>{
+   const connection=connect()
+   if(!connection)return
+   setDb(connection)
+   const {data}=connection.auth.onAuthStateChange((event,session)=>{
+     setUser(session?.user??null)
+     if(event==='PASSWORD_RECOVERY')recover(true)
+     if(!session)recover(false)
+   })
+   callback?.then(ok=>{if(!ok)setFailure('Sign-in was cancelled or expired. Please try again.')})
+   return ()=>data.subscription.unsubscribe()
+ },[])
+ if(!db)return url&&key?<div className="account providers">
+   <button disabled>Continue with Google</button><button disabled>Continue with Facebook</button>
+ </div>:null
+ return <div className="account">
+ {failure&&<button className="plain" onClick={()=>setFailure('')}>{failure} Dismiss</button>}
+ {user&&recovery&&<form onSubmit={async e=>{
+   e.preventDefault()
+   const password=String(new FormData(e.currentTarget).get('password'))
+   const {error}=await db.auth.updateUser({password})
+   if(error)setFailure('Could not update the password. Request a new recovery email and try again.')
+   else{recover(false);setFailure('Password updated.')}
+ }}>
+ <label>New password<input required minLength={10} type="password" autoComplete="new-password" name="password"/></label>
+ <button>Update password</button></form>}
+ {user&&draft&&<Preferences key={user.id} db={db} draft={draft} apply={apply}/>}
+ {user?<Library key={user.id} db={db} user={user} plan={plan}/>:<Login db={db}/>}
+ </div>
+}
+
+function Login({db}:{db:SupabaseClient}){
+ const [busy,setBusy]=useState(false)
+ const [message,notify]=useState('')
+ const [signup,register]=useState(false)
+ const redirectTo=location.origin+'/'
+ async function social(provider:'google'|'facebook'){
+   setBusy(true);notify('')
+   try{
+     const response=await fetch(url+'/auth/v1/settings',{headers:{apikey:key!},cache:'no-store',signal:AbortSignal.timeout(8000)})
+     if(!response.ok)throw Error()
+     if(!(await response.json()).external?.[provider]){
+       notify('This provider is awaiting setup. Use email or continue as a guest.')
+       return
+     }
+     const {error}=await db.auth.signInWithOAuth({provider,options:{redirectTo}})
+     if(error)throw error
+   }catch{notify('Could not start sign-in. Check your connection and try again.')}
+   finally{setBusy(false)}
+ }
+ return <>
+ <div className="providers">
+ <button disabled={busy} onClick={()=>social('google')}>Continue with Google</button>
+ <button disabled={busy} onClick={()=>social('facebook')}>Continue with Facebook</button>
+ <details>
+ <summary>Use email</summary>
+ <form onSubmit={async event=>{
+   event.preventDefault()
+   const form=event.currentTarget
+   const data=new FormData(form)
+   const credentials={email:String(data.get('email')).trim(),password:String(data.get('password'))}
+   setBusy(true);notify('')
+   try{
+     const result=signup?await db.auth.signUp({...credentials,options:{emailRedirectTo:redirectTo}}):await db.auth.signInWithPassword(credentials)
+     if(result.error)throw result.error
+     if(signup&&!result.data.session){
+       notify('Check your email to confirm your account, then sign in here.')
+       form.reset();register(false)
+     }
+   }catch{notify(signup?'Could not create an account. Check your details or try again later.':'Could not sign in. Check your email, password and account confirmation.')}
+   finally{setBusy(false)}
+ }}>
+ <label>Email<input type="email" name="email" required autoComplete="email"/></label>
+ <label>Password<input type="password" name="password" required minLength={signup?10:1} placeholder={signup?'At least 10 characters':''} autoComplete={signup?'new-password':'current-password'}/></label>
+ {!signup&&<button type="button" disabled={busy} className="plain" onClick={async event=>{
+   const input=event.currentTarget.form!.elements.namedItem('email') as HTMLInputElement
+   if(!input.reportValidity())return
+   setBusy(true)
+   try{
+     const {error}=await db.auth.resetPasswordForEmail(input.value.trim(),{redirectTo})
+     if(error)throw error
+     notify('If the account exists, open the recovery email in this browser.')
+   }catch{notify('Could not request recovery. Please try again later.')}
+   finally{setBusy(false)}
+ }}>Forgot password?</button>}
+ <button disabled={busy}>{signup?'Create account':'Sign in'}</button>
+ <button type="button" disabled={busy} className="plain" onClick={()=>{register(!signup);notify('')}}>{signup?'Back to sign in':'Create an account'}</button>
+ </form>
+ </details>
+ </div>
+ <small>Optional for adult planners. Sign in to save itineraries. Guest trips stay on this device.</small>
+ {message&&<small role="alert">{message}</small>}
+ </>
+}
+
+function Library({db,user,plan}:{db:SupabaseClient;user:User;plan:Plan|null}){
+ const [open,toggle]=useState(false)
+ const [rows,display]=useState<Saved[]|null>(null)
+ const [busy,working]=useState(false)
+ const [message,notify]=useState('')
+ async function run(action:()=>Promise<void>){
+   working(true);notify('')
+   try{await action()}
+   catch{notify('Could not complete that action. Check your connection and try again.')}
+   finally{working(false)}
+ }
+ async function load(){
+   const {data,error}=await db.from('saved_trips').select(fields).eq('owner_id',user.id).order('created_at',{ascending:false})
+   if(error)throw error
+   display(data)
+ }
+ async function save(){
+   if(!plan||expires(plan.trip)<=Date.now())return notify('This guest trip has expired.')
+   const {trip,stops}=plan
+   const {data,error}=await db.from('saved_trips').insert({
+     owner_id:user.id,city:trip.city,starts_on:trip.date,days:trip.days,
+     stop_ids:stops.map(s=>s.name)
+   }).select(fields).single()
+   if(error)throw error
+   display([data,...(rows??[])]);notify('Saved a separate copy.')
+ }
+ async function change(id:string,patch?:Pick<Saved,'starts_on'|'stop_ids'>){
+   const table=db.from('saved_trips')
+   const query=patch?table.update(patch):table.delete()
+   const {data,error}=await query.eq('id',id).eq('owner_id',user.id).select(fields).single()
+   if(error)throw error
+   display((rows??[]).flatMap(row=>row.id!==id?[row]:patch?[data]:[]))
+   notify(patch?'Changes saved.':'Saved copy deleted.')
+ }
+ return <>
+ <div className="providers">
+ <button disabled={busy} aria-expanded={open} onClick={()=>{
+   toggle(!open);notify('')
+   if(!open){display(null);run(load)}
+ }}>{open?'Close library':'Saved trips'}</button>
+ <button disabled={busy} className="plain" onClick={()=>run(async()=>{
+   const {error}=await db.auth.signOut({scope:'local'})
+   if(error)throw error
+ })}>Sign out</button>
+ </div>
+ {open&&<div className="library">
+ <small>Signed in as {user.email??'an adult planner'}. Saved copies keep only the city, dates and stops. They stay in your library until deleted. Changes here leave your guest trip unchanged.</small>
+ {rows&&plan&&<button disabled={busy} onClick={()=>run(save)}>Save a copy of this trip</button>}
+ {busy&&<small>Working…</small>}
+ {!busy&&!rows&&<button onClick={()=>run(load)}>Retry loading trips</button>}
+ {rows?.length===0&&<small>No saved trips yet.</small>}
+ {rows?.map(row=><Entry key={JSON.stringify(row)} row={row} busy={busy} change={patch=>run(()=>change(row.id,patch))}/>)}
+ </div>}
+ {message&&<small role="status">{message}</small>}
+ </>
+}
+
+function Entry({row,busy,change}:{row:Saved;busy:boolean;change:(patch?:Pick<Saved,'starts_on'|'stop_ids'>)=>void}){
+ const [date,setDate]=useState(row.starts_on)
+ const [stops,setStops]=useState(row.stop_ids)
+ const [confirm,ask]=useState(false)
+ return <details>
+ <summary>{row.city} · {row.starts_on} · {row.days===1?'1 day':'2 days'}</summary>
+ <label>Start date<input type="date" required value={date} onChange={e=>setDate(e.target.value)}/></label>
+ {stops.map((name,i)=><label key={i}>{date&&dayAfter(date,Math.floor(i/3))} · Stop {i%3+1}
+ <input required maxLength={140} value={name} onChange={e=>setStops(stops.map((s,j)=>i===j?e.target.value:s))}/>
+ </label>)}
+ <button disabled={busy||!date||stops.some(n=>!n.trim())} onClick={()=>change({starts_on:date,stop_ids:stops})}>Save changes</button>
+ <button disabled={busy} onClick={()=>confirm?change():ask(true)}>{confirm?'Confirm deletion':'Delete saved copy'}</button>
+ {confirm&&<button disabled={busy} onClick={()=>ask(false)}>Cancel</button>}
+ </details>
+}
+
+function Preferences({db,draft,apply}:{db:SupabaseClient;draft:Trip;apply:(patch:Partial<Trip>)=>void}){
+ const [busy,setBusy]=useState(false)
+ const [message,note]=useState('')
+ const [includeTown,chooseTown]=useState(false)
+ async function run(action:'load'|'save'|'delete'){
+   setBusy(true);note('')
+   try{
+
+     if(action==='delete'){
+       await db.rpc('my_preferences',{action}).throwOnError()
+       note('Saved preferences deleted. This draft is still on your device.')
+     }else if(action==='save'){
+       const city=includeTown?draft.city.trim():''
+       if(!validTrip({...draft,city:city||'Current area',date:'2099-01-01'}))return note('Check the town and enter a whole-number budget.')
+       await db.rpc('my_preferences',{action,prefs:{home_town:city||null,usual_group:draft.group,
+         budget:draft.budget===''?null:Number(draft.budget),interests:draft.interests,travel:draft.travel??null}}).throwOnError()
+       note('Preferences saved to your account.')
+     }else{
+       const {data}=await db.rpc('my_preferences',{action}).throwOnError()
+       if(!data)return note('No preferences saved yet.')
+       const patch={city:data.home_town??'',group:data.usual_group,budget:String(data.budget??''),interests:data.interests,travel:data.travel??undefined}
+       if(!validTrip({...initial,...patch,city:patch.city||'Current area',date:'2099-01-01'}))throw Error()
+       apply({...patch,...(patch.group!==draft.group?{companions:[]}:{}),zone:undefined,currency:undefined})
+       note('Preferences loaded. Review the travel choices and budget before planning.')
+     }
+   }catch{note('Could not update preferences. Please try again.')}
+   finally{setBusy(false)}
+ }
+ return <details><summary>My travel preferences</summary>
+ <small>Save your group type, budget amount, chosen interests and travel settings to Supabase. Saving replaces your previous defaults. Social suggestions and ages stay here.</small>
+ <small>{[draft.group,draft.budget||'No budget cap',...draft.interests,...(draft.travel??['Automatic travel suggestions'])].join(' · ')}</small>
+ {draft.city.trim()&&<label className="check"><input type="checkbox" style={{width:'auto'}} checked={includeTown} onChange={e=>chooseTown(e.target.checked)}/>Include {draft.city} as my home town</label>}
+ <div className="quick">{(['save','load','delete'] as const).map(action=><button type="button" key={action} disabled={busy} onClick={()=>run(action)}>{{save:'Save defaults',load:'Load defaults',delete:'Delete defaults'}[action]}</button>)}</div>
+ <small aria-live="polite">{message}</small></details>
+}

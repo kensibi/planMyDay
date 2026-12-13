@@ -1,0 +1,172 @@
+%PDF-1.4
+1 0 obj
+<</Type/Catalog /Pages 2 0 R>>
+endobj
+2 0 obj
+<</Type/Pages /Count 1 /Kids[3 0 R]>>
+endobj
+3 0 obj
+<</Type/Page /Parent 2 0 R /MediaBox[0 0 1191 842] /Resources<</Font<</F0 4 0 R /F1 5 0 R>>>> /Contents 6 0 R>>
+endobj
+4 0 obj
+<</Type/Font /Subtype/Type1 /BaseFont/Helvetica /Encoding/WinAnsiEncoding>>
+endobj
+5 0 obj
+<</Type/Font /Subtype/Type1 /BaseFont/Helvetica-Bold /Encoding/WinAnsiEncoding>>
+endobj
+6 0 obj
+<</Length 8778>>
+stream
+0.707 0 0 0.707 0 0 cm
+0.961 0.973 0.976 rg 0 0 1684 1191 re f
+0.063 0.18 0.255 rg 0 1070 1684 121 re f
+1.0 1.0 1.0 rg BT /F1 37 Tf 40 1136 Td (Plan My Day   /   Container and deployment views) Tj ET
+0.604 0.898 0.816 rg BT /F0 22 Tf 40 1097 Td (Proposed beta   •   C4 Level 2   •   Arrows show calls or job delivery. Repeated containers are the same service. Hosting appears with each component.) Tj ET
+0.063 0.18 0.255 rg BT /F1 26 Tf 40 1026 Td (01   Planning and identity) Tj ET
+1.0 1.0 1.0 rg 40 871 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 58 973 Td (Adult planner   /   Next.js browser app) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 941 Td (Enter a town or opt into GPS. Keep a rough origin) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 915 Td (for session swaps. Reopen a guest trip until 24 h) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 889 Td (after the final local day ends.) Tj ET
+0.28 0.44 0.49 RG 2 w
+547 939 m
+587 939 l
+S 0.28 0.44 0.49 rg
+587 939 m 576.19 944.22 l 576.19 933.78 l f
+0.878 0.949 0.929 rg 588 871 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 606 973 Td (Planner API   /   Vercel Functions) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 941 Td (Call routing, places, weather and event providers.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 915 Td (Discard GPS after routing. Recheck times and costs) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 889 Td (after swaps. Read preferences only as permitted.) Tj ET
+0.28 0.44 0.49 RG 2 w
+1095 939 m
+1135 939 l
+S 0.28 0.44 0.49 rg
+1135 939 m 1124.19 944.22 l 1124.19 933.78 l f
+1.0 1.0 1.0 rg 1136 871 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 1154 973 Td (Live provider APIs   /   External) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 941 Td (Return places, hours, travel times and forecasts.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 915 Td (Check venue rules and ticket prices. If routing fails,) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 889 Td (offer a list and retry without inventing times.) Tj ET
+1.0 1.0 1.0 rg 40 720 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 58 822 Td (Next.js browser app   /   Vercel CDN) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 790 Td (Request sign-in only for library saves, groups and) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 764 Td (preferences. A guest trip uses a separate temporary) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 738 Td (access token, never the analytics identifier.) Tj ET
+0.28 0.44 0.49 RG 2 w
+547 788 m
+587 788 l
+S 0.28 0.44 0.49 rg
+587 788 m 576.19 793.22 l 576.19 782.78 l f
+0.878 0.949 0.929 rg 588 720 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 606 822 Td (Auth   /   Supabase Auth) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 790 Td (Issue signed sessions. The planner verifies tokens.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 764 Td (The database uses Auth to resolve account identity) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 738 Td (for row policies that isolate each library.) Tj ET
+0.28 0.44 0.49 RG 2 w
+1135 788 m
+1095 788 l
+S 0.28 0.44 0.49 rg
+1095 788 m 1105.81 782.78 l 1105.81 793.22 l f
+1.0 1.0 1.0 rg 1136 720 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 1154 822 Td (App database   /   Supabase PostgreSQL) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 790 Td (Planner reads and writes temporary trips, saved) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 764 Td (plans and approved preferences. PostGIS supports) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 738 Td (nearby search. Scheduled jobs enforce expiry.) Tj ET
+1.0 1.0 1.0 rg 40 569 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 58 671 Td (Next.js browser app   /   Consent controls) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 639 Td (Send separate GPS, learning and analytics choices.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 613 Td (Ask guardians or authorised adults to confirm) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 587 Td (permission before entering child age bands.) Tj ET
+0.28 0.44 0.49 RG 2 w
+547 637 m
+587 637 l
+S 0.28 0.44 0.49 rg
+587 637 m 576.19 642.22 l 576.19 631.78 l f
+0.878 0.949 0.929 rg 588 569 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 606 671 Td (Consent and analytics API   /   Vercel) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 639 Td (Check consent before tracking or learning. On opt-in,) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 613 Td (issue a random browser ID for same-browser returns.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 587 Td (Stop on withdrawal and purge within 24 hours.) Tj ET
+0.28 0.44 0.49 RG 2 w
+1095 637 m
+1135 637 l
+S 0.28 0.44 0.49 rg
+1135 637 m 1124.19 642.22 l 1124.19 631.78 l f
+1.0 1.0 1.0 rg 1136 569 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 1154 671 Td (Restricted schema   /   Supabase) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 639 Td (Store choices separately from analytics events.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 613 Td (Expire the ID and events 60 days after enrolment.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 587 Td (Do not join this ID to accounts or guest trips.) Tj ET
+0.063 0.18 0.255 rg BT /F1 26 Tf 40 530 Td (02   Two separate video paths) Tj ET
+1.0 1.0 1.0 rg 40 375 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 58 477 Td (Next.js browser app   /   Local previews) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 445 Td (Request nearby previews through the planner.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 419 Td (Play results only in the official embedded player.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 393 Td (No footage goes to the analysis worker.) Tj ET
+0.28 0.44 0.49 RG 2 w
+547 443 m
+587 443 l
+S 0.28 0.44 0.49 rg
+587 443 m 576.19 448.22 l 576.19 437.78 l f
+0.878 0.949 0.929 rg 588 375 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 606 477 Td (Planner API   /   Vercel Functions) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 445 Td (Search by area. Discard API metadata at session) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 419 Td (end or within 30 calendar days, whichever is first.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 393 Td (Keep it out of saved trips and analytics.) Tj ET
+0.28 0.44 0.49 RG 2 w
+1095 443 m
+1135 443 l
+S 0.28 0.44 0.49 rg
+1135 443 m 1124.19 448.22 l 1124.19 437.78 l f
+1.0 1.0 1.0 rg 1136 375 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 1154 477 Td (YouTube   /   Search API and player) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 445 Td (Return search results and host playback. The app) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 419 Td (never downloads or analyses YouTube videos.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 393 Td (If playback fails, show a venue link.) Tj ET
+1.0 1.0 1.0 rg 40 224 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 58 326 Td (Licence registry   /   Supabase) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 294 Td (Content lead registers separate files and signed) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 268 Td (rights for AI, transfer and display. Store asset ID,) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 58 242 Td (territory and expiry. Queue only eligible files.) Tj ET
+0.28 0.44 0.49 RG 2 w
+547 292 m
+587 292 l
+S 0.28 0.44 0.49 rg
+587 292 m 576.19 297.22 l 576.19 286.78 l f
+0.878 0.949 0.929 rg 588 224 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 606 326 Td (Video worker   /   Trigger.dev) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 294 Td (Recheck rights before sending files. Save timestamped) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 268 Td (observations to the app database. The planner) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 606 242 Td (rechecks display rights before serving evidence.) Tj ET
+0.28 0.44 0.49 RG 2 w
+1095 292 m
+1135 292 l
+S 0.28 0.44 0.49 rg
+1135 292 m 1124.19 297.22 l 1124.19 286.78 l f
+1.0 1.0 1.0 rg 1136 224 507 136 re f
+0.0 0.435 0.396 rg BT /F1 22 Tf 1154 326 Td (GPT-6.3 Astra   /   OpenAI API) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 294 Td (Inspect separately licensed footage and audio.) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 268 Td (Return observations with timestamps. Venue sources) Tj ET
+0.212 0.325 0.396 rg BT /F0 19 Tf 1154 242 Td (confirm current prices, hours and restrictions.) Tj ET
+0.063 0.18 0.255 rg 40 31 1603 170 re f
+1.0 1.0 1.0 rg BT /F1 24 Tf 60 161 Td (03   Deployment and monitoring) Tj ET
+0.725 0.894 0.875 rg BT /F0 20 Tf 60 125 Td (Test a Vercel preview, apply database migrations, deploy workers and promote the tested release. Keep provider credentials on the server.) Tj ET
+0.725 0.894 0.875 rg BT /F0 20 Tf 60 93 Td (An external monitor requests a complete plan every five minutes in London, New York, Paris, Sydney, Tokyo and Singapore. Exclude probes from analytics.) Tj ET
+0.725 0.894 0.875 rg BT /F0 20 Tf 60 61 Td (Each city must pass 99.5% of monthly checks within 20 seconds. Investigate misses below target and freeze features until the trailing 30 days pass.) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000055 00000 n 
+0000000108 00000 n 
+0000000235 00000 n 
+0000000326 00000 n 
+0000000422 00000 n 
+trailer
+<</Root 1 0 R /Size 7>>
+startxref
+9249
+%%EOF
