@@ -74,7 +74,7 @@ export default function Story({plan}:{plan:Plan}){
    const shade=ctx.createLinearGradient(0,0,0,h)
    shade.addColorStop(0,'#020a11bc');shade.addColorStop(.29,'#040c1133');shade.addColorStop(.65,'#040c11da');shade.addColorStop(1,'#030a10fa')
    ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
-   function line(value:string,y:number,size:number,color='#fff',weight=500){
+   const line=(value:string,y:number,size:number,color='#fff',weight=500)=>{
      ctx.font=weight+' '+size+'px system-ui';ctx.fillStyle=color;ctx.fillText(value,58,y,w-116)
    }
    line('STOP  '+(i+1)+' / '+stops.length+'     ·     '+label(i),77,30,'#fff',650)
