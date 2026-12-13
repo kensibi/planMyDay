@@ -306,3 +306,17 @@ dialog .plain,.research button{margin:18px auto 0;color:var(--blue);border:none;
  .itinerary .stop{gap:8px}
  .guide .prompt textarea{min-height:74px}
 }
+
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.home-grid small{grid-column:1/-1}
+.account .holiday[open]{background:white;padding:18px;border-radius:18px}
+.account .holiday summary,.account .signin summary{font-weight:650}
+.account:has(.holiday){margin:0 auto 16px;min-height:0;display:flex;align-items:start;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.account:has(.holiday) details[open]{flex-basis:100%}
+.guide .region summary{font-size:12px;color:var(--muted);padding-bottom:4px}
+.studio .proposal{margin-top:18px}
+.studio .guide .prompt textarea{min-height:86px}
+.greeting{font-size:18px;max-width:48ch;color:var(--ink);line-height:1.5;margin:0 0 18px}
+
+.account .greeting{margin-right:auto;margin-bottom:6px;align-self:center;font-size:16px;overflow-wrap:anywhere}
+@media(max-width:850px){.account:has(.holiday){width:100%;justify-content:flex-start}.account .greeting{width:100%}}

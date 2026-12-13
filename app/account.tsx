@@ -1,7 +1,9 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {createClient,type SupabaseClient,type User} from '@supabase/supabase-js'
-import {validTrip,initial,type Trip,dayAfter,expires,type Plan} from '../lib/planner'
+import {useHome,LocationFields} from './location'
+import {emptyHome} from '../lib/calendar'
+import {validZone,validLocation,validTrip,initial,type Trip,dayAfter,expires,type Plan} from '../lib/planner'
 
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL
 const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -55,6 +57,8 @@ export default function Account({plan,draft,apply}:{plan:Plan|null;draft?:Trip;a
  }}>
  <label>New password<input required minLength={10} type="password" autoComplete="new-password" name="password"/></label>
  <button>Update password</button></form>}
+ {user&&<Greeting key={"hello"+user.id} db={db} user={user}/>}
+ {user&&<HolidaySettings key={"home"+user.id} db={db} draft={draft}/> }
  {user&&draft&&<Preferences key={user.id} db={db} draft={draft} apply={apply}/>}
  {user?<Library key={user.id} db={db} user={user} plan={plan}/>:<details className="signin"><summary>Sign in</summary><Login db={db}/></details>}
  </div>
@@ -207,13 +211,13 @@ function Preferences({db,draft,apply}:{db:SupabaseClient;draft:Trip;apply:(patch
 
      if(action==='delete'){
        await db.rpc('my_preferences',{action}).throwOnError()
-       note('Saved preferences deleted. This draft is still on your device.')
+       window.dispatchEvent(new Event('pmd-stop'));note('Defaults deleted and holiday emails stopped. Your draft is still here.')
      }else if(action==='save'){
        const city=includeTown?draft.city.trim():''
        if(!validTrip({...draft,city:city||'Current area',date:'2099-01-01'}))return note('Check the town and enter a whole-number budget.')
        await db.rpc('my_preferences',{action,prefs:{home_town:city||null,usual_group:draft.group,
          budget:draft.budget===''?null:Number(draft.budget),interests:draft.interests,travel:draft.travel??null}}).throwOnError()
-       note('Preferences saved to your account.')
+       window.dispatchEvent(new Event('pmd-saved'));note('Preferences saved to your account.')
      }else{
        const {data}=await db.rpc('my_preferences',{action}).throwOnError()
        if(!data)return note('No preferences saved yet.')
@@ -231,4 +235,88 @@ function Preferences({db,draft,apply}:{db:SupabaseClient;draft:Trip;apply:(patch
  {draft.city.trim()&&<label className="check"><input type="checkbox" style={{width:'auto'}} checked={includeTown} onChange={e=>chooseTown(e.target.checked)}/>Include {draft.city} as my home town</label>}
  <div className="quick">{(['save','load','delete'] as const).map(action=><button type="button" key={action} disabled={busy} onClick={()=>run(action)}>{{save:'Save defaults',load:'Load defaults',delete:'Delete defaults'}[action]}</button>)}</div>
  <small aria-live="polite">{message}</small></details>
+}
+
+function HolidaySettings({db,draft}:{db:SupabaseClient;draft?:Trip}){
+ const {home,setHome}=useHome()
+ const [enabled,enable]=useState(false)
+ const [saved,remember]=useState(false)
+ const [busy,wait]=useState(true)
+ const [message,note]=useState('')
+ useEffect(()=>{
+   let active=true
+   const stop=()=>enable(false)
+   window.addEventListener('pmd-stop',stop)
+   db.rpc('home_settings',{action:'load'}).then(({data,error})=>{
+     if(!active)return
+     if(error){note('Could not load your location. Refresh to retry.');return}
+     if(data){
+       const {town,country,region,zone}=data
+       setHome({town,country,region,zone});enable(data.email_enabled);remember(true)
+     }
+     wait(false)
+   })
+   return ()=>{active=false;window.removeEventListener('pmd-stop',stop);setHome(emptyHome)}
+ },[db])
+ async function update(action:'save'|'stop'|'delete',subscribe=false){
+   wait(true);note('')
+   try{
+     if(action==='save'){
+       if(!validLocation(home.town)||home.town.length>88||!validZone(home.zone)||!/^[A-Z]{2}$/.test(home.country)||!/^[A-Z0-9]{0,4}$/.test(home.region))
+         return note('Check your town, country, region and time zone.')
+       if(subscribe){
+         const params=new URLSearchParams({country:home.country,region:home.region})
+         const response=await fetch('/api/location?'+params)
+         if(!response.ok)return note('Holiday calendar unavailable. Check the region or try again later.')
+       }
+     }
+     const preferences=subscribe&&draft?{usual_group:draft.group,interests:draft.interests,budget:draft.budget===''?null:Number(draft.budget),travel:draft.travel??null,home_town:null}:null
+     const {data}=await db.rpc('home_settings',{action,settings:{...home,enabled:subscribe,preferences}}).throwOnError()
+     if(subscribe)window.dispatchEvent(new Event('pmd-saved'))
+     enable(!!data?.email_enabled);remember(!!data)
+     if(!data)setHome(emptyHome)
+     note(action==='delete'?'Location deleted and emails stopped.':action==='stop'?'Holiday emails stopped.':subscribe?'Saved. I’ll plan a week ahead of public holidays.':'Location saved.')
+   }catch{note('Could not update your settings. Try again.')}
+   finally{wait(false)}
+ }
+ return <details className="holiday"><summary>Location &amp; holiday emails · {enabled?'On':'Off'}</summary>
+ <LocationFields/>
+ <small>Save this location to your account. With emails on, I’ll research a day out seven days before each public holiday and email you a sourced itinerary via Resend when available.</small>
+ {draft&&<small>Enabling or updating replaces travel defaults with {draft.group}, {draft.budget?draft.budget+' total':'no budget cap'}, {draft.interests.join(', ')||'open interests'} and {draft.travel?.join(', ')||'flexible travel'}. Social tags and ages stay on this device.</small>}
+ <div className="quick">
+ {!enabled&&<button disabled={busy} onClick={()=>update('save')}>Save location only</button>}
+ {draft&&<button disabled={busy} onClick={()=>update('save',true)}>{enabled?'Update holiday plans':'Save & enable holiday emails'}</button>}
+ {enabled&&<button disabled={busy} onClick={()=>update('stop')}>Stop emails</button>}
+ {saved&&<button disabled={busy} onClick={()=>update('delete')}>Delete location</button>}
+ </div><small aria-live="polite">{message}</small></details>
+}
+
+const dayIdeas:Record<string,string>={
+ Nature:'a garden walk',Culture:'a gallery visit',Play:'a playful afternoon',Food:'a local food market',
+ Events:'a local event',Sports:'a game in the park',Shopping:'a browse through independent shops',
+ Wellness:'a quiet afternoon',Running:'a scenic run',Hiking:'a new trail',Cycling:'a scenic bike ride',
+ Beaches:'a day by the water',Music:'some live music'
+}
+function Greeting({db,user}:{db:SupabaseClient;user:User}){
+ const [ideas,show]=useState<string[]>([])
+ useEffect(()=>{
+   let version=0
+   const refresh=async()=>{
+     const request=++version
+     const {data}=await db.rpc('my_preferences',{action:'load'})
+     if(request!==version)return
+     const interests:string[]=data?.interests??[]
+     show(interests.filter(t=>Object.hasOwn(dayIdeas,t)).slice(0,2).map(t=>dayIdeas[t]))
+   }
+   void refresh()
+   window.addEventListener('pmd-saved',refresh)
+   window.addEventListener('pmd-stop',refresh)
+   return ()=>{version++;window.removeEventListener('pmd-saved',refresh);window.removeEventListener('pmd-stop',refresh)}
+ },[db])
+ const info=user.user_metadata
+ const first=String(info?.given_name||info?.full_name||info?.name||'').trim().split(/\s/)[0]
+ const name=/^[\p{L}\p{M}’'-]{1,32}$/u.test(first)?', '+first:''
+ const returning=Date.parse(user.last_sign_in_at||'')-Date.parse(user.created_at)>60000
+ return <div className="greeting" aria-live="polite"><strong>{returning?'Welcome back':'Welcome'}{name}.</strong>{' '}
+ {ideas.length?'How about '+ideas.join(' followed by ')+'?':'What would you love to do next?'}</div>
 }

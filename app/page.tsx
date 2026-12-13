@@ -1,4 +1,5 @@
 'use client'
+import {LocationProvider} from './location'
 import Account from './account'
 import {Guide,Interests} from './guide'
 import {Onboarding} from './onboarding'
@@ -34,7 +35,8 @@ function Loading({cancel,title,detail}:{cancel:()=>void;title:string;detail:stri
  <Journey title={title} detail={detail}/><button className="plain" onClick={cancel}>Cancel</button>
  </dialog>
 }
-export default function Page(){
+export default function Page(){return <LocationProvider><Planner/></LocationProvider>}
+function Planner(){
  const [trip,set]=useState<Trip>(initial)
  const [onboardingDone,finishOnboarding]=useState(false)
  const [active,show]=useState<Plan|null>(null)
@@ -135,7 +137,8 @@ export default function Page(){
    finally{if(pending.current===controller)cancel()}
  }
  const today=localDay(city,new Date(),trip.zone)
- const advance=!!trip.date&&trip.date>today
+ const defaultDate=dayAfter(today,(6-new Date(today).getUTCDay()+7)%7)
+ const advance=(trip.date||defaultDate)>today
  const update=(patch:Partial<Trip>)=>{
    cancel()
    if(patch.city!==undefined&&patch.city!==city){forgetArea();patch.zone=undefined;patch.currency=undefined}
@@ -253,13 +256,14 @@ export default function Page(){
     }
     if(locating||busy||guideBusy)return
 
-    const proposed={...trip,date:trip.date||today}
+    const proposed={...trip,date:trip.date||defaultDate}
     if(!area&&!city.trim())return getArea(proposed)
     if(!area&&!validLocation(city.trim()))return report('Enter a town or neighbourhood.')
     search(proposed)
  }}>
  <div className="eyebrow"><Sun size={18}/>{advance?'Planning ahead':'Your day out'}</div>
  <h1>{advance?'A little ':'Let’s go '}<em>{advance?'escape.':'exploring.'}</em></h1>
+ <Guide trip={trip} today={today} apply={update} forget={clear} working={guideWait} revise={revise}/>
  <div className="proposal" aria-live="polite">
  <strong>{trip.wish|| (focus?focus+' and a local lunch':group==='Family'?'A family adventure with easy breaks':'A local favourite and a hidden gem')}</strong>
  <p>I’ll compare {city?'places around '+city:'places near you'} with destinations further afield{travel.length?' ('+travel.join(', ').toLowerCase()+')':''}, then put together {days===2?'two days of stops':'three stops'} with a meal{trip.budget?' within your target of '+trip.budget:''}.</p>
@@ -267,9 +271,9 @@ export default function Page(){
  <div className="quick"> <button type="button" onClick={()=>{const options=themes.filter(t=>t!==selectedTheme);chooseTheme(options[Math.floor(Math.random()*options.length)])}}><RefreshCw size={13}/>Surprise me</button></div>
  </div>
  {locked.length>0&&<div className="mode">I’ll keep {locked.map(p=>p.name).join(', ')} in this area. Unpin a stop on the itinerary to change it.</div>}
- <Guide trip={trip} today={today} apply={update} forget={clear} working={guideWait} revise={revise}/>
+
  <details className="edit-trip" open={group==="Family"&&(!approved||!ages.length)}>
- <summary><SlidersHorizontal size={17}/><span>{city||'My location'} · {trip.date&&trip.date!==today?readable(trip.date):'Today'} · {days===2?'2 days · ':''}{group}</span><span>Edit</span></summary>
+ <summary><SlidersHorizontal size={17}/><span>{city||'My location'} · {(trip.date||defaultDate)!==today?readable(trip.date||defaultDate):'Today'} · {days===2?'2 days · ':''}{group}{trip.budget?' · '+(symbol==='local currency'?'':symbol)+trip.budget+' total':''}</span><span>Edit</span></summary>
  <details className="tweak"><summary><MapPin size={16}/>{city||"My location"}<ChevronDown size={16}/></summary>
  <label htmlFor="origin">Where are you starting?</label>
  <div className="origin">
@@ -281,11 +285,11 @@ export default function Page(){
  </details>
  <div className="quick dates">{['Today','Tomorrow','This weekend'].map((label,i)=>{
    const offset=i<2?i:(6-new Date(today).getUTCDay()+7)%7||7
-   return <button key={label} type="button" aria-pressed={(trip.date||today)===dayAfter(today,offset)} onClick={()=>update({date:dayAfter(today,offset),days:i===2?2:1})}>{label}</button>
+   return <button key={label} type="button" aria-pressed={(trip.date||defaultDate)===dayAfter(today,offset)} onClick={()=>update({date:dayAfter(today,offset),days:i===2?2:1})}>{label}</button>
  })}</div>
- <details className="tweak"><summary><CalendarDays size={16}/>{readable(trip.date||today)} · {days===1?"One day":"Two days"}<ChevronDown size={16}/></summary>
+ <details className="tweak"><summary><CalendarDays size={16}/>{readable(trip.date||defaultDate)} · {days===1?"One day":"Two days"}<ChevronDown size={16}/></summary>
  <div className="pair">
- <label>Start date<span className="field"><CalendarDays/><input type="date" required min={today} value={trip.date||today} onChange={e=>update({date:e.target.value})}/></span></label>
+ <label>Start date<span className="field"><CalendarDays/><input type="date" required min={today} value={trip.date||defaultDate} onChange={e=>update({date:e.target.value})}/></span></label>
  <fieldset><legend>How long?</legend><div className="row">{[1,2].map(n=><button type="button" key={n} aria-pressed={days===n} onClick={()=>update({days:n})}>{n===1?'One day':'Two days'}</button>)}</div></fieldset>
  </div>
  </details>
@@ -389,7 +393,7 @@ export default function Page(){
  <p>For adult planners. This browser keeps one guest trip, including any age bands you choose. Use Delete guest trip to remove it. A closed browser checks expiry when you return.</p>
  <p>Advance research uses a random browser ticket to retrieve an encrypted result until retrieval, cancellation or expiry. Optional push alerts carry no trip details. Changing trips or cancelling stops result delivery. External searches already sent cannot be recalled.</p>
  <p>Social imports are optional and are offered first during onboarding. Direct connections read up to 20 of your own recent post captions for a one-time interest check. The chosen platform supplies the captions and Vercel hosts the request; Plan My Day discards the captions after checking them. Captions and profile-derived interests are never sent to OpenAI or analytics and are not used to train models. Only the interests you approve stay in this browser and highlight matching recommendations locally. Trip details and preferences you enter directly are sent to OpenAI for plan generation. Withdraw permission and delete the guest trip to clear approved interests. Manage platform access in the provider's connected-app settings.</p>
- <p>New accounts receive a welcome message via Resend after email confirmation when delivery is enabled. Signing in uses Supabase and stores a session on this device. Google or Facebook will receive your sign-in request if you choose them. Sign out on shared devices. Save defaults stores your chosen preferences and optional town separately in Supabase until you delete them. Saving a trip copy sends the city, dates and stops to the account library. Delete each copy from Saved trips.</p>
+ <p>Network location estimates your town, country, region and time zone. Save it to your account to reuse it. Optional holiday emails use saved preferences for research and Resend for delivery. New accounts receive a welcome message via Resend after email confirmation when delivery is enabled. Signing in uses Supabase and stores a session on this device. Google or Facebook will receive your sign-in request if you choose them. Sign out on shared devices. Save defaults stores your chosen preferences and optional town separately in Supabase until you delete them. Saving a trip copy sends the city, dates and stops to the account library. Delete each copy from Saved trips.</p>
  <p>Directions open Google Maps with the venue and city. Check travel times, prices, accessibility and opening hours before visiting. OpenAI processes search requests. Results can contain errors.</p>
  </details></footer></>
 }

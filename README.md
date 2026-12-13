@@ -192,3 +192,9 @@ Weekly delivery is not scheduled. Holiday checks apply to requested dates only.
 ## Welcome email
 
 New Supabase accounts enter planner_private.welcome_mail. After email confirmation the planner-welcome cron job submits one message per minute at most via pg_net to Resend. Verify tryplanmyday.com in Resend and put a sending-only key in Supabase Vault under RESEND_API_KEY. No email credentials belong in the browser. The worker uses a per-account idempotency key and up to five attempts within seven days of registration. accepted_at indicates provider acceptance, not inbox delivery. Deleting the account removes its queue row.
+
+## Regional planning
+
+The prompt uses the current date and upcoming weekends in the selected time zone, with GOV.UK for GB and Nager.Date for other supported countries. The network estimate comes from Vercel. Users can correct it and save a town, country, subdivision and time zone in planner_private.home_settings. No GPS coordinates are saved. The greeting uses up to two manually approved account interests.
+
+Holiday emails require a separate opt-in. Supabase Cron starts checking at 08:00 local time for holidays seven calendar days ahead. The worker requests up to two checks per minute. It uses a short-lived per-job ticket and requests live planning only on matching dates. Resend receives only the delivery address and completed message. Incomplete searches are retried up to three attempts. Delivery is limited to one submission per minute plus bounded retries. Stopping prevents future work, but cannot recall messages submitted to Resend. Calendar coverage varies by region. Weekly delivery is separate and not scheduled.

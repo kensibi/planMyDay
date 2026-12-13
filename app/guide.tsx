@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {Sparkles,Send,ShieldCheck} from 'lucide-react'
+import {useHome,LocationFields} from './location'
 import {infer,extractPosts} from '../lib/interests'
 import {tags,type Trip} from '../lib/planner'
 
@@ -9,6 +10,7 @@ export function Interests({values,change}:{values:string[];change:(v:string[])=>
 }
 
 export function Guide({trip,today,apply,forget,working,revise,socialOnly=false}:{working:(busy:boolean)=>void;revise:boolean;trip:Trip;today:string;apply:(patch:Partial<Trip>)=>void;forget:()=>void;socialOnly?:boolean}){
+ const {home}=useHome()
  const [text,write]=useState('')
  const [reply,say]=useState('')
  const [busy,wait]=useState(false)
@@ -58,21 +60,22 @@ export function Guide({trip,today,apply,forget,working,revise,socialOnly=false}:
    const rev=revision.current
    try{
      const r=await fetch('/api/brief',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({today,message,current:{city,date:date||today,days,group,interests,companions,budget,wish}})})
-     if(!r.ok)throw Error()
+      body:JSON.stringify({region:home.region,country:home.country,zone:trip.zone||home.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,message,current:{city,date,days,group,interests,companions,budget,wish}})})
      const d=await r.json()
+     if(!r.ok)return say(d.error||'Please try again.')
      if(rev!==revision.current)return
      apply({city:d.city,date:d.date,days:d.days,group:d.group,interests:d.interests,budget:d.budget,wish:d.wish,companions:d.group==='Solo'?[]:d.companions})
-     say(d.reply+' Review the details below, then start your plan.');write('')
+     say(d.reply);write('')
    }catch{say('I couldn’t update the brief. You can still use the controls below.')}
    finally{wait(false);working(false)}
  }
  return <div className="guide">
  {!socialOnly&&<>
- <label htmlFor="request"><Sparkles size={18}/> {revise?'What should I change?':'What would you change?'}</label>
- <div className="prompt"><textarea id="request" autoFocus={revise} disabled={busy} rows={1} value={text} maxLength={500} onChange={e=>write(e.target.value)} placeholder="Add a wish, like “A walk and lunch under £40”"/>
+ <label htmlFor="request"><Sparkles size={18}/> {revise?'What should I change?':'What are you in the mood for?'}</label>
+ <div className="prompt"><textarea id="request" autoFocus={revise} disabled={busy} rows={2} value={text} maxLength={500} onChange={e=>write(e.target.value)} placeholder="Next public holiday with friends, lunch and a walk under 80 total"/>
  <button type="button" aria-label="Update my brief" disabled={busy||!text.trim()} onClick={()=>ask(text)}><Send size={19}/></button></div>
- <small>OpenAI updates your brief. Leave out private details.</small>
+ <small>Include a date, group and budget, or I’ll suggest a weekend or nearby holiday. Keep private details out of your OpenAI request.</small>
+ <details className="region"><summary>Holiday calendar · {[home.country,home.region].filter(Boolean).join(' / ')||'Set location'}</summary><LocationFields/></details>
  <div aria-live="polite">{busy?'Updating your suggestions…':reply}</div>
  {trip.wish&&<label>My brief<input maxLength={250} value={trip.wish} onChange={e=>apply({wish:e.target.value})}/></label>}
  {!!trip.interests.length&&<small>Your picks · {trip.interests.join(' · ')}</small>}
