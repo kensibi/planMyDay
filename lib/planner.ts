@@ -49,8 +49,8 @@ export function expires(t:Trip){
   return hi+86400000
 }
 
-export type Stop={name:string;address:string;source:string;note:string;hours:string|null;cost:number|null}
-export type Plan={pins?:number[];partial?:boolean;trip:Trip;stops:Stop[];alternatives?:Stop[];signature:string}
+export type Stop={locality?:string;country?:string;visitHour?:number;name:string;address:string;source:string;note:string;hours:string|null;cost:number|null}
+export type Plan={sceneKey?:string;pins?:number[];partial?:boolean;trip:Trip;stops:Stop[];alternatives?:Stop[];signature:string}
 export const bands=['0–2','3–5','6–9','10–12','13–17']
 export function validTrip(t:Trip){
  return !!t&&validLocation(t.city)&&(!t.zone||validZone(t.zone))&&groups.includes(t.group)

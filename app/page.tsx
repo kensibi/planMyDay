@@ -1,5 +1,6 @@
 'use client'
 import {LocationProvider} from './location'
+import Story from './story'
 import Account from './account'
 import {Guide,Interests} from './guide'
 import {pendingKey,research,subscribe,type Pending} from '../lib/client-research'
@@ -96,7 +97,7 @@ function Planner(){
    showVideo(index===undefined?data.video:video);play(false)
    const pins=active?.pins?.filter(i=>active.stops[i]?.name===data.stops[i]?.name)??[]
    pick('')
-   save({pins,partial:data.partial===true,trip:{...proposed,city:data.city,zone:data.zone,currency:data.currency},stops:data.stops,alternatives:data.alternatives,signature:data.signature})
+   save({sceneKey:data.sceneKey,pins,partial:data.partial===true,trip:{...proposed,city:data.city,zone:data.zone,currency:data.currency},stops:data.stops,alternatives:data.alternatives,signature:data.signature})
    if(index===undefined)window.scrollTo(0,0)
  }
  async function search(proposed:Trip,index?:number,rough=area){
@@ -319,6 +320,7 @@ function Planner(){
  </form>:<section>
  <button className="plain" onClick={startEditing}><ArrowLeft size={16}/> Edit trip</button>
  <h1>{city}<em>.</em></h1>
+ {active.sceneKey&&<Story key={active.sceneKey} plan={active}/>}
  <div className="quick"><button type="button" onClick={()=>{startEditing();refine(true)}}><RefreshCw size={15}/>Revise with me</button>
  {trip.inspired?.length?<button onClick={clear}>Withdraw and delete guest trip</button>:null}</div>
  {video&&<div className="mode">{video.state==='reviewed'&&/^[\w-]{11}$/.test(video.id??'')?<><strong>YouTube guide reviewed</strong>
@@ -327,7 +329,7 @@ function Planner(){
   {chosen&&<div className="mode">Tap the swap icon on an unpinned stop to check {chosen} as its replacement. <button onClick={()=>pick('')}>Cancel</button></div>}
  {trip.inspired?.length?<div className="reflection">Your approved profile interests stay on this device. I’ll highlight matching ideas here: {trip.inspired.join(' and ').toLowerCase()}.</div>:null}
  {shared.length>0&&<div className="match">Shared interests · {shared.join(', ')}</div>}
- <p>{group} · {days===1?'One day':'Two days'} · Unscheduled</p>
+ <p>{group} · {days===1?'One day':'Two days'} · Suggested times</p>
  <small>Venues and events within reach. Listings may be incomplete and bookings are unconfirmed. Confirm opening hours, routes and restrictions before going. {trip.budget&&'Group budget '+symbol+trip.budget+' is unverified. '}Prices are per person and exclude travel.</small>
  {active.partial&&<div className="shortlist">
  <strong>We found {active.stops.length} of {days*3} stops with sources.</strong>
@@ -339,7 +341,7 @@ function Planner(){
  {(active.partial?active.stops:active.stops.slice(day*3,day*3+3)).map((item,k)=>
    <div className="stop" key={k}><div><strong>{item.name}</strong>
    {profileMatches(item,trip.inspired??[]).length>0&&<small className="profile-match">Good fit for you · {profileMatches(item,trip.inspired??[]).join(', ')}</small>}
-   <small>{item.address}</small>
+   <small>{item.visitHour!==undefined?String(item.visitHour).padStart(2,"0")+":00 · ":""}{item.address}</small>
    <small>{item.note}</small>
    <small>{item.hours??'Hours unknown'} · {item.cost===null?'Price unknown':symbol+' '+item.cost}</small>
    <a href={item.source} target="_blank" rel="noreferrer">Source <ExternalLink size={12}/></a>{' · '}
@@ -374,6 +376,7 @@ function Planner(){
  <p>Advance research uses a random browser ticket to retrieve an encrypted result until retrieval, cancellation or expiry. Optional push alerts carry no trip details. Changing trips or cancelling stops result delivery. External searches already sent cannot be recalled.</p>
  <p>Social imports are optional. Weekly email reminders are separate from holiday emails. Manage them under Email settings. Direct connections read up to 20 of your own recent post captions for a one-time interest check. The chosen platform supplies the captions and Vercel hosts the request; Plan My Day discards the captions after checking them. Captions and profile-derived interests are never sent to OpenAI or analytics and are not used to train models. Only the interests you approve stay in this browser and highlight matching recommendations locally. Trip details and preferences you enter directly are sent to OpenAI for plan generation. Withdraw permission and delete the guest trip to clear approved interests. Manage platform access in the provider's connected-app settings.</p>
  <p>Network location estimates your town, country, region and time zone. Save it to your account to reuse it. Optional holiday emails use saved preferences for research and Resend for delivery. New accounts receive a welcome message via Resend after email confirmation when delivery is enabled. Signing in uses Supabase and stores a session on this device. Google or Facebook will receive your sign-in request if you choose them. Sign out on shared devices. Save defaults stores your chosen preferences and optional town separately in Supabase until you delete them. Saving a trip copy sends the city, dates and stops to the account library. Delete each copy from Saved trips.</p>
+ <p>Visual previews use town forecasts from Open-Meteo and Wikimedia Commons photos when available. Generating a reel sends stop details to OpenAI. Suggested times are local estimates.</p>
  <p>Directions open Google Maps with the venue and city. Check travel times, prices, accessibility and opening hours before visiting. OpenAI processes search requests. Results can contain errors.</p>
  </details></footer></>
 }

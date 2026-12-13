@@ -202,3 +202,9 @@ Holiday emails require a separate opt-in. Supabase Cron starts checking at 08:00
 ## Weekly reminders and chat
 
 Email settings lets signed-in users enable or disable Thursday reminders. The scheduler runs from 09:00 in the browser time zone captured at opt-in. It uses the verified account address, Resend and a weekly idempotency key. Disabling removes the private subscription. Holiday emails are independent. The chat history lasts for the current editing session. Only the current brief, new message, calendar context and previous assistant response go to the brief endpoint.
+
+## Visual itineraries
+
+New searches include a suggested local hour, town and country per stop. The signed scenes endpoint requests Open-Meteo town forecasts and Wikimedia Commons thumbnails. Missing data uses a labelled graphic or unavailable status. The free weather endpoint is intended for evaluation. Set up commercial weather service before commercial use. An explicit reel request calls gpt-6.3-astra for captions, pacing and motion. The browser draws the canvas and records it with MediaRecorder where supported. This separate paid request does not change the planner model. Encrypted directions are cached through the research job store.
+
+Google and Facebook sign-in require the exact provider redirect https://ruvnvwggmrfimsuracgl.supabase.co/auth/v1/callback and a Supabase Site URL and allowlisted redirect of https://tryplanmyday.com/. Social post imports use a separate callback as described above.

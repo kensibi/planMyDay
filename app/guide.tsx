@@ -22,6 +22,13 @@ export function Guide({trip,today,apply,forget,working,revise}:{working:(busy:bo
    if(history.length&&!busy)composer.current?.focus({preventScroll:true})
  },[history,busy,reply])
  const [source,choose]=useState('')
+ const [available,setAvailable]=useState<string[]>([])
+ useEffect(()=>{
+   if(!source)return
+   fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({availability:true})})
+    .then(r=>r.json()).then(d=>setAvailable(d.sources??[])).catch(()=>setAvailable([]))
+ },[source])
+
  const [consent,allow]=useState(false)
  const [captions,paste]=useState('')
  const [ideas,suggest]=useState<string[]>([])
@@ -98,7 +105,8 @@ export function Guide({trip,today,apply,forget,working,revise}:{working:(busy:bo
  {source&&<>
  <label className="check"><input type="checkbox" checked={consent} onChange={e=>e.target.checked?allow(true):clear()}/>Check up to 20 of my own {source==='Other'?'profile export entries':source+' posts'} for leisure interests for this trip. I’ll review the suggestions first.</label>
  {consent&&<>
- {source!=='Other'&&<button type="button" onClick={connect}>Connect {source} for one check</button>}
+ {source!=='Other'&&!available.includes(source)&&<small>Direct access to {source} isn’t available. Paste your posts or choose an export to check them on this device.</small>}
+ {available.includes(source)&&<button type="button" onClick={connect}>Connect {source} for one check</button>}
  {source==='Instagram'&&<small>Direct login requires a professional account. Personal accounts can use an export.</small>}
  <label>{source==='Other'?'Paste text or upload an export from another profile':'Paste captions or load your '+source+' posts export'}<textarea maxLength={10000} value={captions} onChange={e=>paste(e.target.value)} placeholder="One caption per line"/></label>
  <input type="file" accept=".json,.js,.txt,.csv" aria-label="Choose exported posts" onChange={async e=>{

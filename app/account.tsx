@@ -11,7 +11,7 @@ const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 type Saved={id:string;city:string;starts_on:string;days:number;stop_ids:string[]}
 const fields='id,city,starts_on,days,stop_ids'
 let client:SupabaseClient|undefined
-let callback:Promise<boolean>|undefined
+let callback:Promise<string>|undefined
 
 function connect(){
  if(!url||!key)return
@@ -20,8 +20,9 @@ function connect(){
  const params=new URLSearchParams(location.search)
  const code=params.get('code')
  if(!callback&&(code||params.has('error')||location.hash.startsWith('#error='))){
-   history.replaceState(null,'','/')
-   callback=code?auth.exchangeCodeForSession(code).then(r=>!r.error,()=>false):Promise.resolve(false)
+   history.replaceState(null,'','/'+(sessionStorage.getItem('pmd.return')==='#email-settings'?'#email-settings':''))
+   sessionStorage.removeItem('pmd.return')
+   callback=code?auth.exchangeCodeForSession(code).then(({error})=>error?'Sign-in could not be verified. Start again in this tab and finish in the same browser.':'',()=> 'Unable to finish sign-in. Please retry.'):Promise.resolve(params.get('error')==='access_denied'?'Sign-in cancelled.':'The provider could not finish sign-in. Please try again.')
  }
  return client
 }
@@ -40,7 +41,7 @@ export default function Account({plan,draft,apply}:{plan:Plan|null;draft?:Trip;a
      if(event==='PASSWORD_RECOVERY')recover(true)
      if(!session)recover(false)
    })
-   callback?.then(ok=>{if(!ok)setFailure('Sign-in was cancelled or expired. Please try again.')})
+   callback?.then(message=>{if(message)setFailure(message)})
    return ()=>data.subscription.unsubscribe()
  },[])
  if(!db)return url&&key?<div className="account providers">
@@ -71,19 +72,21 @@ function Login({db}:{db:SupabaseClient}){
  const [signup,register]=useState(false)
  const redirectTo=location.origin+'/'
  async function social(provider:'google'|'facebook'){
+   if(busy)return
    setBusy(true);notify('')
    try{
-     const response=await fetch(url+'/auth/v1/settings',{headers:{apikey:key!},cache:'no-store',signal:AbortSignal.timeout(8000)})
-     if(!response.ok)throw Error()
-     if(!(await response.json()).external?.[provider]){
-       notify('This provider is awaiting setup. Use email or continue as a guest.')
-       return
-     }
-     const {error}=await db.auth.signInWithOAuth({provider,options:{redirectTo}})
-     if(error)throw error
-   }catch{notify('Could not start sign-in. Check your connection and try again.')}
-   finally{setBusy(false)}
+     if(location.hash==='#email-settings')sessionStorage.setItem('pmd.return',location.hash)
+     else sessionStorage.removeItem('pmd.return')
+     const {error,data}=await db.auth.signInWithOAuth({provider,options:{redirectTo,skipBrowserRedirect:true}})
+     if(error||!data.url)throw Error()
+     location.assign(data.url)
+   }catch{setBusy(false);notify('Could not start sign-in. Allow site storage and try again.')}
  }
+ useEffect(()=>{
+   const restore=()=>setBusy(false)
+   window.addEventListener('pageshow',restore)
+   return ()=>window.removeEventListener('pageshow',restore)
+ },[])
  return <>
  <div className="providers">
  <button disabled={busy} onClick={()=>social('google')}>Continue with Google</button>

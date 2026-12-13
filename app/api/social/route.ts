@@ -20,6 +20,7 @@ export async function POST(request:NextRequest){
  const origin=request.nextUrl.origin
  if(request.headers.get('origin')!==origin||!request.headers.get('content-type')?.startsWith('application/json'))return new Response(null,{status:403})
  const body=await request.json().catch(()=>null)
+ if(body?.availability===true)return NextResponse.json({sources:(Object.keys(providers) as Source[]).filter(s=>!!config(s))},{headers:{'Cache-Control':'no-store'}})
  const source:Source=body?.source
  const app=config(source)
  if(body?.consent!==true)return NextResponse.json({available:false})
