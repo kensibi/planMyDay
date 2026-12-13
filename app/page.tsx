@@ -46,6 +46,15 @@ export default function Page(){
  const [revise,refine]=useState(false)
  const [guideBusy,guideWait]=useState(false)
  const [chosen,pick]=useState('')
+ const themes=['Local favourites','Secret gardens','Markets & street food','Art & architecture','Coastal escape','Historic towns']
+ const focus=interests.find(i=>trip.companions?.some(c=>c.includes(i)))??interests[0]??trip.companions?.flat()[0]
+ const selectedTheme=themes.find(t=>trip.wish===t||trip.wish?.startsWith(t+' · '))
+ function chooseTheme(theme:string){
+   const original=selectedTheme?trip.wish?.slice(selectedTheme.length+3):trip.wish
+   const wish=[theme,original].filter(Boolean).join(' · ')
+   if(wish.length>250)return report('Shorten your brief to add a theme.')
+   update({wish})
+ }
  const parties=[[...new Set([...interests,...trip.inspired??[]])],...trip.companions??[]]
  const shared=tags.filter(tag=>parties.filter(p=>p.includes(tag)).length>1)
  const selectedPins=active&&active.trip.city===city?(active.pins??[]).filter(i=>i<days*3):[]
@@ -235,11 +244,18 @@ export default function Page(){
     if(!area&&!validLocation(city.trim()))return report('Enter a town or neighbourhood.')
     search(proposed)
  }}>
- <div className="eyebrow"><Sun size={18}/>Day trip planner</div>
- <h1>Where to <em>next?</em></h1>
- <p>Let’s find a day out that works for everyone.</p>
+ <div className="eyebrow"><Sun size={18}/>{advance?'Planning ahead':'Your day out'}</div>
+ <h1>{advance?'A little ':'Let’s go '}<em>{advance?'escape.':'exploring.'}</em></h1>
+ <div className="proposal" aria-live="polite">
+ <strong>{trip.wish|| (focus?focus+' and a local lunch':group==='Family'?'A family adventure with easy breaks':'A local favourite and a hidden gem')}</strong>
+ <p>I’ll compare {city?'places around '+city:'places near you'} with destinations further afield{travel.length?' ('+travel.join(', ').toLowerCase()+')':''}, then put together {days===2?'two days of stops':'three stops'} with a meal{trip.budget?' within your target of '+trip.budget:''}.</p>
+ {trip.inspired?.length?<small>I’ll flag matches for {trip.inspired.join(', ').toLowerCase()} on this device.</small>:null}
+ <div className="quick">{themes.slice(1,3).map(t=><button type="button" key={t} aria-pressed={selectedTheme===t} onClick={()=>chooseTheme(selectedTheme===t?'':t)}>{t}</button>)}
+ <button type="button" onClick={()=>{const options=themes.filter(t=>t!==selectedTheme);chooseTheme(options[Math.floor(Math.random()*options.length)])}}><RefreshCw size={13}/>Surprise me</button></div>
+ </div>
  {locked.length>0&&<div className="mode">I’ll keep {locked.map(p=>p.name).join(', ')} in this area. Unpin a stop on the itinerary to change it.</div>}
  <Guide trip={trip} today={today} apply={update} forget={clear} working={guideWait} revise={revise}/>
+ <details className="tweak"><summary><MapPin size={16}/>{city||"My location"}<ChevronDown size={16}/></summary>
  <label htmlFor="origin">Where are you starting?</label>
  <div className="origin">
  <span className="field"><MapPin/><input id="origin" value={city} list="places" maxLength={100} autoComplete="off" placeholder={area?'Approximate location selected':'My location · or enter a town'} onChange={e=>{forgetArea();update({city:e.target.value,zone:undefined,currency:undefined,date:''})}}/></span>
@@ -247,14 +263,18 @@ export default function Page(){
  <button type="button" disabled={busy} onClick={area||locating?()=>{cancel();forgetArea()}:()=>getArea()}><LocateFixed size={16}/>{locating?'Cancel location request':area?'Clear location':'Use my location'}</button>
  </div>
  <small aria-live="polite">{locating?'Locating…':area?'Approximate location selected. ':''}Leave blank to use your location. Only a rough area is shared after permission.</small>
+ </details>
  <div className="quick dates">{['Today','Tomorrow','This weekend'].map((label,i)=>{
    const offset=i<2?i:(6-new Date(today).getUTCDay()+7)%7||7
-   return <button key={label} type="button" aria-pressed={(trip.date||today)===dayAfter(today,offset)} onClick={()=>update({date:dayAfter(today,offset),days:i===2?2:days})}>{label}</button>
+   return <button key={label} type="button" aria-pressed={(trip.date||today)===dayAfter(today,offset)} onClick={()=>update({date:dayAfter(today,offset),days:i===2?2:1})}>{label}</button>
  })}</div>
+ <details className="tweak"><summary><CalendarDays size={16}/>{readable(trip.date||today)} · {days===1?"One day":"Two days"}<ChevronDown size={16}/></summary>
  <div className="pair">
  <label>Start date<span className="field"><CalendarDays/><input type="date" required min={today} value={trip.date||today} onChange={e=>update({date:e.target.value})}/></span></label>
  <fieldset><legend>How long?</legend><div className="row">{[1,2].map(n=><button type="button" key={n} aria-pressed={days===n} onClick={()=>update({days:n})}>{n===1?'One day':'Two days'}</button>)}</div></fieldset>
  </div>
+ </details>
+ <details className="tweak" open={group==="Family"&&(!approved||!ages.length)}><summary><UsersRound size={16}/>{group} · Change group<ChevronDown size={16}/></summary>
  <fieldset className="company"><legend>Who’s coming?</legend><div className="row">{groups.map(g=>{const Icon=groupIcons[g];return <button type="button" key={g} aria-pressed={group===g} onClick={()=>{if(g===group)return;approve(g==='Family'&&active?.trip.group==='Family');update({group:g,ages:[],companions:[]})}}><Icon size={18}/>{g}</button>})}</div></fieldset>
  {group==='Family'&&<>
  <label className="check"><input type="checkbox" checked={approved} onChange={e=>{if(!e.target.checked&&active?.trip.group==='Family')return clear()
@@ -269,10 +289,10 @@ export default function Page(){
  <button className="plain" type="button" onClick={()=>update({companions:trip.companions?.filter((_,j)=>i!==j)})}>Remove</button></fieldset>)}
  {(trip.companions?.length??0)<(group==='Couple'?1:5)&&<button type="button" onClick={()=>update({companions:[...trip.companions??[],[]]})}>Add companion</button>}
  </details>}
- <details><summary><SlidersHorizontal size={17}/>Budget & interests <small>Optional</small><ChevronDown size={16}/></summary>
+ </details>
+ <details className="tweak"><summary><SlidersHorizontal size={17}/>Budget, interests & travel<ChevronDown size={16}/></summary>
  <label>Group budget ({symbol})<input type="number" min="0" placeholder="No cap" value={trip.budget} onChange={e=>update({budget:e.target.value})}/></label>
  <fieldset><legend>Interests</legend><div className="row">{tags.map(a=><button type="button" key={a} aria-pressed={interests.includes(a)} onClick={()=>update({interests:toggle(interests,a)})}>{a}</button>)}</div></fieldset>
- </details>
  <fieldset><legend>How would you like to travel?</legend>
  <small>I’ll compare nearby places with destinations further afield. Change any suggestion. Gentle walks favour flatter paths with rest stops.</small>
  <div className="row">{travelOptions.map(m=><button key={m} type="button" aria-pressed={travel.includes(m)} onClick={()=>update({travel:travel.includes(m)?travel.filter(x=>x!==m):[...travel,m]})}>{m}</button>)}</div>
@@ -284,10 +304,11 @@ export default function Page(){
  {parties.map((p,i)=>p.length?<small key={i}>{i===0?'You':'Companion '+i} · {p.join(', ')}</small>:null)}
  {shared.length>0&&<strong>Shared interests · {shared.join(', ')}</strong>}
  </div>}
+ </details>
  <div className="mode">{advance?<><strong>Advance research</strong><small>Research runs in the background. I’ll check for YouTube guides when available and notify you here.</small>
  <button type="button" onClick={async()=>{if(endpoint){subscribeTo('');return}
  try{const url=await subscribe();if(url){subscribeTo(url);return}}catch{}
- report('Push is unavailable. You’ll still receive an in-app update.')}}><Bell size={16}/>{endpoint?'Disable alert for this trip':'Notify me on this device'}</button></>:<small>Today’s plan uses web sources only. Choose tomorrow or later for video research.</small>}</div>
+ report('Push is unavailable. You’ll still receive an in-app update.')}}><Bell size={16}/>{endpoint?'Disable alert for this trip':'Notify me on this device'}</button></>:<small>Today I’ll check web sources. Future dates include video research when available.</small>}</div>
  <button className="primary" disabled={busy||locating||guideBusy}>{advance?'Start research':'Plan my day'} <ArrowRight/></button>
  <small>OpenAI searches using your area and trip preferences. Age bands stay on this device.</small>
  {active&&<div className="row actions">

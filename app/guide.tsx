@@ -41,7 +41,7 @@ export function Guide({trip,today,apply,forget,working,revise,socialOnly=false}:
      const r=await fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source,consent})})
      const data=await r.json()
      if(popup.current!==tab)return
-     if(!data.url){tab.close();note(data.reason==='not_configured'?`${source} direct connection needs its developer app credentials and API approval. Import an export or paste captions for now.`:'Permission was not granted. You can import an export or paste captions instead.');return}
+     if(!data.url){tab.close();note(data.reason==='not_configured'?`${source} direct connection is unavailable. Choose a file or paste captions instead.`:'Permission was not granted. You can import an export or paste captions instead.');return}
      tab.location.replace(data.url)
    }catch{tab.close();note('Direct import is not configured. Use your own export or captions below.')}
  }
@@ -69,11 +69,11 @@ export function Guide({trip,today,apply,forget,working,revise,socialOnly=false}:
  }
  return <div className="guide">
  {!socialOnly&&<>
- <label htmlFor="request"><Sparkles size={18}/> {revise?'What should I change?':'What would make this a great day?'}</label>
+ <label htmlFor="request"><Sparkles size={18}/> {revise?'What should I change?':'Give me a steer'}</label>
  <div className="prompt"><textarea id="request" autoFocus={revise} disabled={busy} rows={2} value={text} maxLength={500} onChange={e=>write(e.target.value)} placeholder="I love hiking, my partner likes cafés. A relaxed Saturday under £60?"/>
  <button type="button" aria-label="Update my brief" disabled={busy||!text.trim()} onClick={()=>ask(text)}><Send size={19}/></button></div>
  <small>Send a request to OpenAI to update your brief. Leave out names and private details.</small>
- <div className="quick">{(revise?['Less walking','Lower the cost','More variety']:['Surprise me','Something free','Rainy day']).map(s=><button key={s} disabled={busy} type="button" onClick={()=>ask(s)}>{s}</button>)}</div>
+ <div className="quick">{(revise?['Less walking','Lower the cost','More variety']:['Less walking','Something free','Rainy day']).map(s=><button key={s} disabled={busy} type="button" onClick={()=>ask(s)}>{s}</button>)}</div>
  <div aria-live="polite">{busy?'Thinking about your group…':reply}</div>
  {trip.wish&&<label>My brief<input maxLength={250} value={trip.wish} onChange={e=>apply({wish:e.target.value})}/></label>}
  {!!trip.interests.length&&<small>Your picks · {trip.interests.join(' · ')}</small>}
@@ -81,12 +81,11 @@ export function Guide({trip,today,apply,forget,working,revise,socialOnly=false}:
  {trip.inspired?.length&&!connectMore?<div className="reflection">{acceptedSummary||`From the posts you shared, I think you enjoy ${trip.inspired.join(' and ').toLowerCase()}. I’ll highlight matching ideas on this device.`}
  <button type="button" className="plain" onClick={()=>setConnectMore(true)}>Connect another profile</button>
  <button type="button" className="plain" onClick={()=>{clear();setConnectMore(false);setAcceptedSummary('');say('');forget()}}>Withdraw permission and delete personalised guest trip</button></div>:null}
- {(!trip.inspired?.length||connectMore)&&<details open><summary><ShieldCheck size={17}/>Connect social profiles for tailored recommendations</summary>
- <div className="reflection"><strong>Your social posts stay private.</strong> Your chosen platform provides posts for this one-time check and Vercel hosts the request. We discard captions after classification and do not send posts or profile-derived interests to OpenAI, other AI vendors, or analytics services. They are not used to train models. Plan generation sends the trip details you enter to OpenAI, without your profile data or inferred interests.</div>
- <small>Choose a profile to connect for this trip. We check up to 20 recent captions on this server, classify them in memory, then discard the captions and access token. Posts and inferred interests are never sent to OpenAI or another AI vendor and are not used to train models. Only the interest categories you approve stay in this browser, where they highlight matching places. Plan generation sends the trip details and preferences you enter directly to OpenAI, but excludes your profile and profile-derived interests. Instagram direct access requires a professional account; Facebook and X access depends on their app permissions and API access. You can import an export from another network.</small>
+ {(!trip.inspired?.length||connectMore)&&<details open={socialOnly}><summary><ShieldCheck size={17}/>Connect social profiles</summary>
+ <small>Review up to 20 captions. Files stay on this device. For direct connections, Vercel processes captions once and discards them. No model training or sharing with AI or analytics services.</small>
  <div className="quick">{['Instagram','Facebook','X','Other profile export'].map(s=><button type="button" key={s} aria-pressed={source===(s==='Other profile export'?'Other':s)} onClick={()=>{clear();choose(s==='Other profile export'?'Other':s)}}>{s}</button>)}</div>
  {source&&<>
- <label className="check"><input type="checkbox" checked={consent} onChange={e=>e.target.checked?allow(true):clear()}/>I consent to checking up to 20 of my own {source==='Other'?'profile export entries':source+' posts'} for leisure interests for this trip. The captions are not sent to OpenAI or used to train a model. I can review and remove every suggestion.</label>
+ <label className="check"><input type="checkbox" checked={consent} onChange={e=>e.target.checked?allow(true):clear()}/>Check up to 20 of my own {source==='Other'?'profile export entries':source+' posts'} for leisure interests for this trip. I’ll review the suggestions first.</label>
  {consent&&<>
  {source!=='Other'&&<button type="button" onClick={connect}>Connect {source} for one check</button>}
  {source==='Instagram'&&<small>Direct login requires a professional account. Personal accounts can use an export.</small>}
